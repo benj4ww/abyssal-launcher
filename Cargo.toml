@@ -1,0 +1,32 @@
+[package]
+name = "abyssal-mc"
+version = "0.1.0"
+edition = "2021"
+authors = ["Abyssal Engine Team"]
+description = "Ultra-optimized native Rust Voxel Client with Cyberpunk Telemetry & Tryhard PvP HUD"
+
+[dependencies]
+winit = "0.29"
+wgpu = "0.19"
+glam = { version = "0.27", features = ["bytemuck"] }
+bytemuck = { version = "1.15", features = ["derive"] }
+pollster = "0.3"
+rayon = "1.10"
+noise = "0.9"
+rustc-hash = "1.1"
+egui = "0.27"
+egui-wgpu = "0.27"
+egui-winit = { version = "0.27", default-features = false, features = ["links"] }
+env_logger = "0.11"
+log = "0.4"
+
+[profile.dev]
+opt-level = 2
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = true
+

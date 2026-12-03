@@ -1,0 +1,25 @@
+# Rust / Cargo
+target/
+launcher/target/
+**/*.rs.bk
+
+# Java / Gradle
+larp-mod/build/
+larp-mod/.gradle/
+*.class
+*.jar
+
+# Local toolchains & binaries
+.tools/
+.mingw64/
+*.exe
+
+# Personal paths / installer config
+installer/AbyssalClient.sed
+
+# Secrets & logs
+.env
+.env.*
+*.key
+*.pem
+*.log

@@ -1,0 +1,25 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.larpclient.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "MinecraftClientMixin",
+    "InGameHudMixin",
+    "GameRendererMixin",
+    "LightmapTextureManagerMixin",
+    "MouseMixin",
+    "ScreenMixin",
+    "EntryListWidgetMixin",
+    "PressableWidgetMixin",
+    "SliderWidgetMixin",
+    "CheckboxWidgetMixin",
+    "TextFieldWidgetMixin",
+    "WorldMixin",
+    "ClientWorldMixin",
+    "BackgroundRendererMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
