@@ -31,7 +31,9 @@ fn parse_semver(v: &str) -> (u32, u32, u32) {
 }
 
 pub fn spawn_check() {
-    // Desactivado temporalmente para evitar bucles de reinicio cuando el Release en GitHub tiene la misma version.
+    thread::spawn(|| {
+        let _ = check_and_update();
+    });
 }
 
 fn check_and_update() -> anyhow::Result<()> {
