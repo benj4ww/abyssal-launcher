@@ -145,16 +145,18 @@ fn toggle_card(
     p.rect_filled(rect, Rounding::same(8.0), bg);
     p.rect_stroke(rect, Rounding::same(8.0), Stroke::new(1.0_f32, border));
 
+    let text_clip = egui::Rect::from_min_max(rect.min, Pos2::new((rect.right() - 56.0).max(rect.left() + 14.0), rect.bottom()));
+    let tp = p.with_clip_rect(text_clip);
     let title_col = if !enabled { TEXT_DIM } else { TEXT_PRI };
     let sub_col = if !enabled { TEXT_DIM } else { TEXT_SEC };
-    p.text(
+    tp.text(
         Pos2::new(rect.left() + 14.0, rect.top() + 20.0),
         Align2::LEFT_CENTER,
         title,
         FontId::proportional(13.5),
         title_col,
     );
-    p.text(
+    tp.text(
         Pos2::new(rect.left() + 14.0, rect.top() + 41.0),
         Align2::LEFT_CENTER,
         subtitle,
@@ -1137,10 +1139,9 @@ impl eframe::App for App {
 
         // Prism-style top toolbar
         egui::TopBottomPanel::top("prism_toolbar")
-            .exact_height(42.0)
             .frame(egui::Frame::none().fill(Color32::from_rgba_unmultiplied(14, 16, 22, 235)).inner_margin(egui::Margin::symmetric(12.0, 6.0)))
             .show(ctx, |ui| {
-                ui.horizontal_centered(|ui| {
+                ui.horizontal_wrapped(|ui| {
                     if ui.button("+ Añadir instancia").clicked() {
                         self.show_form = true;
                     }
@@ -1173,7 +1174,8 @@ impl eframe::App for App {
                 });
             });
 
-        // Prism-style right inspector panel
+        // Prism-style right inspector panel (only show when window is wide enough to avoid overlap)
+        if ctx.screen_rect().width() >= 1080.0 {
         egui::SidePanel::right("prism_inspector")
             .exact_width(210.0)
             .frame(egui::Frame::none().fill(Color32::from_rgba_unmultiplied(16, 18, 26, 220)).inner_margin(egui::Margin::same(14.0)))
@@ -1210,6 +1212,7 @@ impl eframe::App for App {
                     ui.label(RichText::new("Selecciona una instancia").color(TEXT_DIM));
                 }
             });
+        }
 
         // Modpack Export Modal
         if self.show_export_modal {

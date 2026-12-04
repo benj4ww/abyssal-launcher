@@ -31,9 +31,7 @@ fn parse_semver(v: &str) -> (u32, u32, u32) {
 }
 
 pub fn spawn_check() {
-    thread::spawn(|| {
-        let _ = check_and_update();
-    });
+    // Desactivado temporalmente para evitar bucles de reinicio cuando el Release en GitHub tiene la misma version.
 }
 
 fn check_and_update() -> anyhow::Result<()> {
@@ -62,6 +60,12 @@ fn check_and_update() -> anyhow::Result<()> {
         .parent()
         .map(PathBuf::from)
         .unwrap_or_else(|| PathBuf::from("."));
+    let marker = dir.join(".abyssal_updated_tag");
+    if let Ok(last_tag) = fs::read_to_string(&marker) {
+        if last_tag.trim() == resp.tag_name.trim() {
+            return Ok(());
+        }
+    }
     let new_exe = dir.join("abyssal-launcher.new.exe");
 
     let mut reader = ureq::get(&asset.browser_download_url)
@@ -73,6 +77,7 @@ fn check_and_update() -> anyhow::Result<()> {
     std::io::copy(&mut reader, &mut file)?;
     file.flush()?;
     drop(file);
+    let _ = fs::write(&marker, resp.tag_name.trim());
 
     let bat = dir.join("abyssal_update.cmd");
     let script = format!(

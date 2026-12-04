@@ -203,14 +203,13 @@ const PERF_MODS: &[&str] = &[
     "moreculling",
     "dynamic-fps",
     "noisium",
-    "krypton",
     "badoptimizations",
-    "fastquit",
     "threadtweak",
     "cull-leaves",
     "scalablelux",
     "sodium-extra",
     "reeses-sodium-options",
+    "e4mc",
 ];
 
 fn patch_option(lines: &mut Vec<String>, key: &str, val: &str) {
@@ -503,6 +502,17 @@ pub fn install_and_launch(root: &Path, inst: &Instance, acc: &LaunchAccount, rep
 
     // 6) Mods de rendimiento + shaders + Abyssal Client
     let mods_dir = game_dir.join("mods");
+    // krypton rompe la conexion con e4mc ("Desconectado" al entrar a un mundo) y
+    // fastquit deja servidores integrados vivos que bloquean los mundos: se eliminan siempre.
+    if let Ok(rd) = fs::read_dir(&mods_dir) {
+        for e in rd.flatten() {
+            let n = e.file_name().to_string_lossy().to_lowercase();
+            if n.starts_with("krypton-") || n.starts_with("fastquit-") {
+                let _ = fs::remove_file(e.path());
+                rep.log(format!("Eliminado mod conflictivo: {n}"));
+            }
+        }
+    }
     let abyssal_jar = mods_dir.join("abyssal-client-1.0.0.jar");
     let abyssal_compat = inst.fabric && (inst.mc_version == "1.21.1" || inst.mc_version == "1.21");
     if abyssal_compat && inst.larp_client {

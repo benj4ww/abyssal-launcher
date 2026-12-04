@@ -8,15 +8,90 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class LarpClickGuiScreen extends Screen {
+    private static final int COL_W = 118;
+    private static final int GAP = 10;
+    private static final int ROW_H = 24;
+    private static final int TOP_Y = 48;
+    private static final int BAR_W = 430;
+    private static final int BAR_H = 24;
+
+    private record Panel(LarpConfig.Category cat, int x, int y, int h, List<LarpConfig.Module> mods) {}
+
     private final Screen parent;
     private String draggingHud = null;
     private int dragStartMouseX, dragStartMouseY;
     private int dragStartValX, dragStartValY;
+    private double scrollY = 0;
 
     public LarpClickGuiScreen(Screen parent) {
         super(Text.literal("Abyssal Client"));
         this.parent = parent;
     }
+
+    // ---------- Layout helpers ----------
+
+    private int barScaleWidth() {
+        return Math.min(BAR_W, this.width - 16);
+    }
+
+    private float barScale() {
+        return Math.max(0.4f, barScaleWidth() / (float) BAR_W);
+    }
+
+    private int barX() {
+        return (this.width - barScaleWidth()) / 2;
+    }
+
+    private int barY() {
+        return this.height - (int) (BAR_H * barScale()) - 10;
+    }
+
+    /** Bottom edge of the scrollable module area. */
+    private int contentBottom() {
+        return barY() - 18;
+    }
+
+    /** Builds a wrapping grid of category panels; y values are unscrolled. */
+    private List<Panel> layout() {
+        LarpConfig.Category[] cats = LarpConfig.Category.values();
+        int avail = Math.max(COL_W, this.width - 20);
+        int perRow = Math.max(1, Math.min(cats.length, (avail + GAP) / (COL_W + GAP)));
+
+        List<Panel> out = new ArrayList<>();
+        int y = TOP_Y;
+        for (int start = 0; start < cats.length; start += perRow) {
+            int count = Math.min(perRow, cats.length - start);
+            int rowW = count * COL_W + (count - 1) * GAP;
+            int x0 = (this.width - rowW) / 2;
+            int rowMaxH = 0;
+            for (int i = 0; i < count; i++) {
+                LarpConfig.Category cat = cats[start + i];
+                List<LarpConfig.Module> mods = new ArrayList<>();
+                for (LarpConfig.Module m : LarpConfig.MODULES.values()) {
+                    if (m.category == cat) mods.add(m);
+                }
+                int h = 26 + mods.size() * ROW_H + 6;
+                out.add(new Panel(cat, x0 + i * (COL_W + GAP), y, h, mods));
+                rowMaxH = Math.max(rowMaxH, h);
+            }
+            y += rowMaxH + GAP;
+        }
+        return out;
+    }
+
+    private int contentHeight(List<Panel> panels) {
+        int bottom = TOP_Y;
+        for (Panel p : panels) bottom = Math.max(bottom, p.y + p.h);
+        return bottom - TOP_Y;
+    }
+
+    private void clampScroll(List<Panel> panels) {
+        int visible = contentBottom() - TOP_Y;
+        int max = Math.max(0, contentHeight(panels) - visible);
+        scrollY = Math.max(0, Math.min(max, scrollY));
+    }
+
+    // ---------- Render ----------
 
     @Override
     public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
@@ -29,88 +104,85 @@ public class LarpClickGuiScreen extends Screen {
             ctx.fillGradient(0, 0, w, h, 0xAA0A0B0E, 0xCC0D0E13);
         }
 
-        int colW = 118;
-        int gap = 10;
-        LarpConfig.Category[] cats = LarpConfig.Category.values();
-        int totalW = cats.length * colW + (cats.length - 1) * gap;
-        int startX = (w - totalW) / 2;
-        int topY = 52;
+        // Header: back button (left), title (center), theme pill (right)
+        boolean hasBack = this.parent != null;
+        if (hasBack) {
+            boolean bHover = mouseX >= 12 && mouseX <= 72 && mouseY >= 12 && mouseY <= 32;
+            WaveBg.drawRoundedCard(ctx, 12, 12, 60, 20, bHover ? 0xCC22252E : 0xAA14161C, 0x33FFFFFF);
+            ctx.drawCenteredTextWithShadow(this.textRenderer, "< Back", 42, 18, 0xFFF2F4F8);
+        }
 
-        // Top header bar
-        WaveBg.drawStarEmblem(ctx, w * 0.5f - 64f, 26f, 9f, 1.5f, LarpConfig.theme.primary & 0xFFFFFF, 0.95f, 0f);
-        ctx.drawCenteredTextWithShadow(this.textRenderer, "Abyssal Client  |  Modules", w / 2 + 10, 22, 0xFFF2F4F8);
-
-        // Theme selector pill top-right
         String themeStr = "Theme: " + LarpConfig.theme.label;
         int tw = this.textRenderer.getWidth(themeStr) + 16;
-        int tx = w - tw - 16;
-        boolean tHover = mouseX >= tx && mouseX <= tx + tw && mouseY >= 16 && mouseY <= 36;
-        WaveBg.drawRoundedCard(ctx, tx, 16, tw, 20, tHover ? 0xCC22252E : 0xAA14161C, 0x44FFFFFF);
-        ctx.drawTextWithShadow(this.textRenderer, themeStr, tx + 8, 22, LarpConfig.theme.primary);
+        int tx = w - tw - 12;
+        boolean tHover = mouseX >= tx && mouseX <= tx + tw && mouseY >= 12 && mouseY <= 32;
+        WaveBg.drawRoundedCard(ctx, tx, 12, tw, 20, tHover ? 0xCC22252E : 0xAA14161C, 0x44FFFFFF);
+        ctx.drawTextWithShadow(this.textRenderer, themeStr, tx + 8, 18, LarpConfig.theme.primary);
 
-        // Category columns
-        for (int c = 0; c < cats.length; c++) {
-            LarpConfig.Category cat = cats[c];
-            int cx = startX + c * (colW + gap);
+        // Title only if it fits between back button and theme pill
+        String title = "Abyssal Client  |  Modules";
+        int titleW = this.textRenderer.getWidth(title) + 24;
+        int leftLimit = hasBack ? 80 : 12;
+        if (w / 2 - titleW / 2 > leftLimit && w / 2 + titleW / 2 < tx - 8) {
+            WaveBg.drawStarEmblem(ctx, w * 0.5f - titleW / 2f + 6f, 22f, 8f, 1.4f, LarpConfig.theme.primary & 0xFFFFFF, 0.95f, 0f);
+            ctx.drawCenteredTextWithShadow(this.textRenderer, title, w / 2 + 8, 18, 0xFFF2F4F8);
+        } else if (w / 2 - 40 > leftLimit && w / 2 + 40 < tx - 8) {
+            ctx.drawCenteredTextWithShadow(this.textRenderer, "Modules", w / 2, 18, 0xFFF2F4F8);
+        }
 
-            List<LarpConfig.Module> mods = new ArrayList<>();
-            for (LarpConfig.Module m : LarpConfig.MODULES.values()) {
-                if (m.category == cat) mods.add(m);
-            }
+        // Module grid (scrollable + clipped so it never overlaps the header or bottom bar)
+        List<Panel> panels = layout();
+        clampScroll(panels);
+        int clipTop = TOP_Y - 4;
+        int clipBottom = contentBottom();
+        int sy = (int) scrollY;
+        String hoverDesc = null;
 
-            int panelH = 26 + mods.size() * 24 + 6;
-            WaveBg.drawRoundedCard(ctx, cx, topY, colW, panelH, 0xDD111318, 0x26FFFFFF);
-            ctx.fill(cx + 1, topY + 23, cx + colW - 1, topY + 24, 0x22FFFFFF);
-            ctx.drawTextWithShadow(this.textRenderer, cat.label, cx + 8, topY + 8, 0xFFF2F4F8);
+        ctx.enableScissor(0, clipTop, w, clipBottom);
+        for (Panel p : panels) {
+            int py = p.y - sy;
+            if (py > clipBottom || py + p.h < clipTop) continue;
+            WaveBg.drawRoundedCard(ctx, p.x, py, COL_W, p.h, 0xDD111318, 0x26FFFFFF);
+            ctx.fill(p.x + 1, py + 23, p.x + COL_W - 1, py + 24, 0x22FFFFFF);
+            ctx.drawTextWithShadow(this.textRenderer, p.cat.label, p.x + 8, py + 8, 0xFFF2F4F8);
 
-            for (int i = 0; i < mods.size(); i++) {
-                LarpConfig.Module m = mods.get(i);
-                int my = topY + 28 + i * 24;
-                boolean hover = mouseX >= cx + 4 && mouseX <= cx + colW - 4 && mouseY >= my && mouseY <= my + 20;
+            for (int i = 0; i < p.mods.size(); i++) {
+                LarpConfig.Module m = p.mods.get(i);
+                int my = py + 28 + i * ROW_H;
+                boolean inClip = mouseY >= clipTop && mouseY <= clipBottom;
+                boolean hover = inClip && mouseX >= p.x + 4 && mouseX <= p.x + COL_W - 4 && mouseY >= my && mouseY <= my + 20;
 
                 int bg = m.enabled
                         ? (hover ? 0x44FFFFFF : 0x22FFFFFF)
                         : (hover ? 0x22FFFFFF : 0x00000000);
-                if (bg != 0) {
-                    ctx.fill(cx + 4, my, cx + colW - 4, my + 20, bg);
-                }
-                if (m.enabled) {
-                    ctx.fill(cx + 4, my + 3, cx + 6, my + 17, LarpConfig.theme.primary);
-                }
+                if (bg != 0) ctx.fill(p.x + 4, my, p.x + COL_W - 4, my + 20, bg);
+                if (m.enabled) ctx.fill(p.x + 4, my + 3, p.x + 6, my + 17, LarpConfig.theme.primary);
 
                 int textCol = m.enabled ? 0xFFFFFFFF : 0xFF8B919D;
-                ctx.drawTextWithShadow(this.textRenderer, m.name, cx + 11, my + 6, textCol);
-
-                if (hover) {
-                    ctx.drawCenteredTextWithShadow(this.textRenderer, m.desc, w / 2, h - 54, 0xFFB0B6C2);
-                }
+                ctx.drawTextWithShadow(this.textRenderer, m.name, p.x + 11, my + 6, textCol);
+                if (hover) hoverDesc = m.desc;
             }
         }
+        ctx.disableScissor();
 
-        // Bottom Controls Bar (Zoom + TimeChanger + Splash + Reset HUD)
-        int barW = 430;
-        int barX = (w - barW) / 2;
-        int barY = h - 38;
-        WaveBg.drawRoundedCard(ctx, barX, barY, barW, 24, 0xCC111318, 0x26FFFFFF);
+        // Scrollbar if content overflows
+        int visible = clipBottom - TOP_Y;
+        int total = contentHeight(panels);
+        if (total > visible && visible > 20) {
+            int trackX = w - 5;
+            int thumbH = Math.max(16, (int) ((visible / (float) total) * visible));
+            int thumbY = TOP_Y + (int) ((scrollY / (total - visible)) * (visible - thumbH));
+            ctx.fill(trackX, TOP_Y, trackX + 2, clipBottom, 0x22FFFFFF);
+            ctx.fill(trackX, thumbY, trackX + 2, thumbY + thumbH, LarpConfig.theme.primary);
+        }
 
-        String zoomTxt = String.format("Zoom %.0f%%", (1.0f / LarpConfig.zoomFactor) * 100f);
-        ctx.drawTextWithShadow(this.textRenderer, zoomTxt, barX + 10, barY + 8, 0xFFD0D4DC);
+        // Description line between grid and bottom bar
+        if (hoverDesc != null) {
+            String desc = this.textRenderer.trimToWidth(hoverDesc, w - 20);
+            ctx.drawCenteredTextWithShadow(this.textRenderer, desc, w / 2, clipBottom + 5, 0xFFB0B6C2);
+        }
 
-        WaveBg.drawRoundedCard(ctx, barX + 82, barY + 4, 18, 16, 0x55222630, 0x33FFFFFF);
-        ctx.drawCenteredTextWithShadow(this.textRenderer, "-", barX + 91, barY + 8, 0xFFFFFFFF);
-        WaveBg.drawRoundedCard(ctx, barX + 104, barY + 4, 18, 16, 0x55222630, 0x33FFFFFF);
-        ctx.drawCenteredTextWithShadow(this.textRenderer, "+", barX + 113, barY + 8, 0xFFFFFFFF);
-
-        String timeTxt = "Sky: " + LarpConfig.timeMode.label;
-        WaveBg.drawRoundedCard(ctx, barX + 132, barY + 4, 96, 16, 0x55222630, 0x33FFFFFF);
-        ctx.drawCenteredTextWithShadow(this.textRenderer, timeTxt, barX + 180, barY + 8, LarpConfig.theme.primary);
-
-        String spTxt = "Splash: " + (LarpConfig.splashOnStartup ? "ON" : "OFF");
-        WaveBg.drawRoundedCard(ctx, barX + 236, barY + 4, 82, 16, 0x55222630, 0x33FFFFFF);
-        ctx.drawCenteredTextWithShadow(this.textRenderer, spTxt, barX + 277, barY + 8, LarpConfig.splashOnStartup ? 0xFFFFFFFF : 0xFF8B919D);
-
-        WaveBg.drawRoundedCard(ctx, barX + 326, barY + 4, 94, 16, 0x55222630, 0x33FFFFFF);
-        ctx.drawCenteredTextWithShadow(this.textRenderer, "Reset HUD", barX + 373, barY + 8, 0xFFA4AAB6);
+        renderBottomBar(ctx);
 
         if (this.client != null && this.client.world != null) {
             int wmX = LarpConfig.wmX, wmY = LarpConfig.wmY;
@@ -118,12 +190,45 @@ public class LarpClickGuiScreen extends Screen {
             int ksX = LarpConfig.ksX, ksY = LarpConfig.ksY < 0 ? h + LarpConfig.ksY : LarpConfig.ksY;
             WaveBg.drawRoundedCard(ctx, ksX - 1, ksY - 1, 72, 86, 0x22000000, 0x88FFFFFF);
         }
+    }
 
-        if (this.parent != null) {
-            boolean bHover = mouseX >= 16 && mouseX <= 84 && mouseY >= 16 && mouseY <= 36;
-            WaveBg.drawRoundedCard(ctx, 16, 16, 68, 20, bHover ? 0xCC22252E : 0xAA14161C, 0x33FFFFFF);
-            ctx.drawCenteredTextWithShadow(this.textRenderer, "< Back", 50, 22, 0xFFF2F4F8);
-        }
+    private void renderBottomBar(DrawContext ctx) {
+        float s = barScale();
+        ctx.getMatrices().push();
+        ctx.getMatrices().translate(barX(), barY(), 0f);
+        ctx.getMatrices().scale(s, s, 1f);
+
+        WaveBg.drawRoundedCard(ctx, 0, 0, BAR_W, BAR_H, 0xCC111318, 0x26FFFFFF);
+
+        String zoomTxt = String.format("Zoom %.0f%%", (1.0f / LarpConfig.zoomFactor) * 100f);
+        ctx.drawTextWithShadow(this.textRenderer, zoomTxt, 10, 8, 0xFFD0D4DC);
+
+        WaveBg.drawRoundedCard(ctx, 82, 4, 18, 16, 0x55222630, 0x33FFFFFF);
+        ctx.drawCenteredTextWithShadow(this.textRenderer, "-", 91, 8, 0xFFFFFFFF);
+        WaveBg.drawRoundedCard(ctx, 104, 4, 18, 16, 0x55222630, 0x33FFFFFF);
+        ctx.drawCenteredTextWithShadow(this.textRenderer, "+", 113, 8, 0xFFFFFFFF);
+
+        String timeTxt = "Sky: " + LarpConfig.timeMode.label;
+        WaveBg.drawRoundedCard(ctx, 132, 4, 96, 16, 0x55222630, 0x33FFFFFF);
+        ctx.drawCenteredTextWithShadow(this.textRenderer, timeTxt, 180, 8, LarpConfig.theme.primary);
+
+        String spTxt = "Splash: " + (LarpConfig.splashOnStartup ? "ON" : "OFF");
+        WaveBg.drawRoundedCard(ctx, 236, 4, 82, 16, 0x55222630, 0x33FFFFFF);
+        ctx.drawCenteredTextWithShadow(this.textRenderer, spTxt, 277, 8, LarpConfig.splashOnStartup ? 0xFFFFFFFF : 0xFF8B919D);
+
+        WaveBg.drawRoundedCard(ctx, 326, 4, 94, 16, 0x55222630, 0x33FFFFFF);
+        ctx.drawCenteredTextWithShadow(this.textRenderer, "Reset HUD", 373, 8, 0xFFA4AAB6);
+
+        ctx.getMatrices().pop();
+    }
+
+    // ---------- Input ----------
+
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
+        scrollY -= verticalAmount * 24;
+        clampScroll(layout());
+        return true;
     }
 
     @Override
@@ -132,43 +237,44 @@ public class LarpClickGuiScreen extends Screen {
         int w = this.width;
         int h = this.height;
 
-        if (this.parent != null && mouseX >= 16 && mouseX <= 84 && mouseY >= 16 && mouseY <= 36) {
+        if (this.parent != null && mouseX >= 12 && mouseX <= 72 && mouseY >= 12 && mouseY <= 32) {
             this.client.setScreen(this.parent);
             return true;
         }
 
         String themeStr = "Theme: " + LarpConfig.theme.label;
         int tw = this.textRenderer.getWidth(themeStr) + 16;
-        int tx = w - tw - 16;
-        if (mouseX >= tx && mouseX <= tx + tw && mouseY >= 16 && mouseY <= 36) {
+        int tx = w - tw - 12;
+        if (mouseX >= tx && mouseX <= tx + tw && mouseY >= 12 && mouseY <= 32) {
             LarpConfig.cycleTheme();
             return true;
         }
 
-        int barW = 430;
-        int barX = (w - barW) / 2;
-        int barY = h - 38;
-        if (mouseY >= barY + 4 && mouseY <= barY + 20) {
-            if (mouseX >= barX + 82 && mouseX <= barX + 100) {
+        // Bottom bar (convert to unscaled local coords)
+        float s = barScale();
+        double lx = (mouseX - barX()) / s;
+        double ly = (mouseY - barY()) / s;
+        if (lx >= 0 && lx <= BAR_W && ly >= 4 && ly <= 20) {
+            if (lx >= 82 && lx <= 100) {
                 LarpConfig.zoomFactor = Math.min(0.55f, LarpConfig.zoomFactor + 0.04f);
                 LarpConfig.save();
                 return true;
             }
-            if (mouseX >= barX + 104 && mouseX <= barX + 122) {
+            if (lx >= 104 && lx <= 122) {
                 LarpConfig.zoomFactor = Math.max(0.14f, LarpConfig.zoomFactor - 0.04f);
                 LarpConfig.save();
                 return true;
             }
-            if (mouseX >= barX + 132 && mouseX <= barX + 228) {
+            if (lx >= 132 && lx <= 228) {
                 LarpConfig.cycleTime();
                 return true;
             }
-            if (mouseX >= barX + 236 && mouseX <= barX + 318) {
+            if (lx >= 236 && lx <= 318) {
                 LarpConfig.splashOnStartup = !LarpConfig.splashOnStartup;
                 LarpConfig.save();
                 return true;
             }
-            if (mouseX >= barX + 326 && mouseX <= barX + 420) {
+            if (lx >= 326 && lx <= 420) {
                 LarpConfig.wmX = 8;
                 LarpConfig.wmY = 8;
                 LarpConfig.ksX = 10;
@@ -200,25 +306,18 @@ public class LarpClickGuiScreen extends Screen {
             }
         }
 
-        int colW = 118;
-        int gap = 10;
-        LarpConfig.Category[] cats = LarpConfig.Category.values();
-        int totalW = cats.length * colW + (cats.length - 1) * gap;
-        int startX = (w - totalW) / 2;
-        int topY = 52;
-
-        for (int c = 0; c < cats.length; c++) {
-            LarpConfig.Category cat = cats[c];
-            int cx = startX + c * (colW + gap);
-            List<LarpConfig.Module> mods = new ArrayList<>();
-            for (LarpConfig.Module m : LarpConfig.MODULES.values()) {
-                if (m.category == cat) mods.add(m);
-            }
-            for (int i = 0; i < mods.size(); i++) {
-                int my = topY + 28 + i * 24;
-                if (mouseX >= cx + 4 && mouseX <= cx + colW - 4 && mouseY >= my && mouseY <= my + 20) {
-                    LarpConfig.toggle(mods.get(i).name);
-                    return true;
+        // Module toggles (only inside the visible clipped area)
+        if (mouseY >= TOP_Y - 4 && mouseY <= contentBottom()) {
+            List<Panel> panels = layout();
+            clampScroll(panels);
+            int sy = (int) scrollY;
+            for (Panel p : panels) {
+                for (int i = 0; i < p.mods.size(); i++) {
+                    int my = p.y - sy + 28 + i * ROW_H;
+                    if (mouseX >= p.x + 4 && mouseX <= p.x + COL_W - 4 && mouseY >= my && mouseY <= my + 20) {
+                        LarpConfig.toggle(p.mods.get(i).name);
+                        return true;
+                    }
                 }
             }
         }
