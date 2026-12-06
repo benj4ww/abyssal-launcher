@@ -520,7 +520,7 @@ pub fn install_and_launch(root: &Path, inst: &Instance, acc: &LaunchAccount, rep
         if fs::write(&abyssal_jar, ABYSSAL_CLIENT_JAR).is_ok() {
             rep.log("Abyssal Client integrado en mods/abyssal-client-1.0.0.jar");
         }
-        // Limpiar mods pesados/conflictivos previos (larp-client viejo, zoomify, c2me, exordium, yacl/kotlin huerfanos)
+        // Limpiar mods pesados/conflictivos previos (larp-client viejo, zoomify, c2me, exordium)
         if let Ok(rd) = fs::read_dir(&mods_dir) {
             for e in rd.flatten() {
                 let n = e.file_name().to_string_lossy().to_lowercase();
@@ -528,8 +528,6 @@ pub fn install_and_launch(root: &Path, inst: &Instance, acc: &LaunchAccount, rep
                     || n.starts_with("zoomify-")
                     || n.starts_with("c2me-")
                     || n.starts_with("exordium-")
-                    || n.starts_with("yet_another_config_lib_v3-")
-                    || n.starts_with("fabric-language-kotlin-")
                 {
                     let _ = fs::remove_file(e.path());
                 }
