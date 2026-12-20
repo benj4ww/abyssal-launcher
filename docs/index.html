@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Abyssal Launcher — Minecraft Java Launcher</title>
+  <style>
+    :root {
+      --bg: #16171b;
+      --surface: #202228;
+      --border: #323540;
+      --text: #eef0f5;
+      --muted: #9aa1b2;
+      --green: #89d15b;
+      --cyan: #00d2ff;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at 20% 10%, rgba(0, 210, 255, 0.08), transparent 40%),
+                  radial-gradient(circle at 80% 80%, rgba(137, 209, 91, 0.08), transparent 40%),
+                  var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+    .wrap { max-width: 960px; margin: 0 auto; padding: 32px 20px 64px; }
+    nav {
+      display: flex; align-items: center; justify-content: space-between;
+      padding-bottom: 36px; border-bottom: 1px solid var(--border);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; font-weight: 700; font-size: 1.2rem; }
+    .cube {
+      width: 32px; height: 32px; border-radius: 6px;
+      background: linear-gradient(180deg, var(--green) 0 42%, #6b4c35 42% 100%);
+      box-shadow: 0 4px 16px rgba(137, 209, 91, 0.25);
+    }
+    nav a { color: var(--muted); text-decoration: none; margin-left: 20px; font-size: 0.95rem; }
+    nav a:hover { color: var(--text); }
+    .hero { text-align: center; padding: 64px 0 48px; }
+    h1 { font-size: clamp(2.2rem, 5vw, 3.4rem); letter-spacing: -0.02em; margin-bottom: 16px; }
+    .hero p { color: var(--muted); max-width: 600px; margin: 0 auto 32px; font-size: 1.1rem; }
+    .cta { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+    .btn {
+      display: inline-block; padding: 13px 26px; border-radius: 8px; font-weight: 600;
+      text-decoration: none; transition: transform 0.12s ease, opacity 0.12s ease;
+    }
+    .btn:hover { transform: translateY(-1px); opacity: 0.94; }
+    .btn-primary { background: var(--green); color: #111; }
+    .btn-secondary { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
+    .grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 16px; margin-top: 32px;
+    }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 10px; padding: 22px;
+    }
+    .card h3 { font-size: 1.05rem; margin-bottom: 8px; color: var(--text); }
+    .card p { font-size: 0.92rem; color: var(--muted); }
+    footer {
+      margin-top: 64px; padding-top: 24px; border-top: 1px solid var(--border);
+      display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+      color: var(--muted); font-size: 0.88rem;
+    }
+    footer a { color: var(--muted); text-decoration: none; }
+    footer a:hover { color: var(--text); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <nav>
+      <div class="brand"><div class="cube"></div>Abyssal Launcher</div>
+      <div>
+        <a href="https://github.com/benj4ww/abyssal-launcher">GitHub</a>
+        <a href="https://github.com/benj4ww/abyssal-launcher/releases/latest">Descargas</a>
+        <a href="privacy.html">Privacidad</a>
+      </div>
+    </nav>
+
+    <section class="hero">
+      <h1>Minecraft Java, rápido y sin vueltas.</h1>
+      <p>
+        Launcher ligero en Rust inspirado en Prism Launcher, con soporte de Fabric, Modrinth,
+        modpacks por código, backups de mundos en Google Drive y cliente 1.21.1 integrado.
+      </p>
+      <div class="cta">
+        <a class="btn btn-primary" href="https://github.com/benj4ww/abyssal-launcher/releases/latest">
+          Descargar para Windows
+        </a>
+        <a class="btn btn-secondary" href="https://github.com/benj4ww/abyssal-launcher">
+          Ver código fuente
+        </a>
+      </div>
+    </section>
+
+    <section class="grid">
+      <div class="card">
+        <h3>Interfaz estilo Prism</h3>
+        <p>Gestión clara de instancias, perfiles de RAM/JVM, navegador de mods de Modrinth y consola integrada.</p>
+      </div>
+      <div class="card">
+        <h3>Mundos en Google Drive</h3>
+        <p>Vincula tu cuenta de Google en un clic y sube backups comprimidos de tus mundos directamente a Drive.</p>
+      </div>
+      <div class="card">
+        <h3>Modpacks por código</h3>
+        <p>Exporta tu instancia como un código <code>ABYSSAL-PACK:...</code> para compartirla al instante con amigos.</p>
+      </div>
+      <div class="card">
+        <h3>Actualizaciones automáticas</h3>
+        <p>Detecta nuevas versiones en GitHub Releases y actualiza el launcher automáticamente.</p>
+      </div>
+      <div class="card">
+        <h3>Discord Rich Presence</h3>
+        <p>Muestra en tu perfil de Discord qué instancia y versión de Minecraft estás jugando.</p>
+      </div>
+      <div class="card">
+        <h3>Abyssal Client 1.21.1</h3>
+        <p>Incluye HUD personalizable, ClickGUI responsivo, crosshair custom y optimizaciones de FPS para Fabric.</p>
+      </div>
+    </section>
+
+    <footer>
+      <span>Abyssal Launcher · Código abierto en GitHub</span>
+      <span><a href="privacy.html">Política de Privacidad</a></span>
+    </footer>
+  </div>
+</body>
+</html>

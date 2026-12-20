@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Política de Privacidad — Abyssal Launcher</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #16171b; color: #eef0f5; line-height: 1.7;
+      max-width: 740px; margin: 0 auto; padding: 48px 20px;
+    }
+    h1, h2 { margin: 24px 0 10px; }
+    p, li { color: #b4bac8; }
+    a { color: #89d15b; }
+  </style>
+</head>
+<body>
+  <p><a href="index.html">← Volver a Abyssal Launcher</a></p>
+  <h1>Política de Privacidad</h1>
+  <p>Última actualización: diciembre de 2026</p>
+
+  <h2>1. Uso de Google Drive</h2>
+  <p>
+    Abyssal Launcher ofrece una función opcional para guardar copias de seguridad (.zip) de tus mundos de Minecraft
+    en tu propia cuenta de Google Drive. La aplicación solicita únicamente los permisos:
+  </p>
+  <ul>
+    <li><code>https://www.googleapis.com/auth/drive.file</code>: para crear y subir archivos generados por el propio launcher en tu Google Drive. El launcher no lee, modifica ni elimina otros archivos de tu Drive.</li>
+    <li><code>https://www.googleapis.com/auth/userinfo.email</code>: únicamente para mostrar en pantalla qué cuenta está vinculada.</li>
+  </ul>
+
+  <h2>2. Almacenamiento de datos</h2>
+  <p>
+    Los tokens de acceso de Google OAuth se almacenan exclusivamente de forma local en tu PC
+    (<code>%APPDATA%\AbyssalLauncher\gdrive.json</code>). Abyssal Launcher no posee servidores propios,
+    no recopila telemetría y no comparte ni vende tus datos a terceros.
+  </p>
+
+  <h2>3. Revocación de acceso</h2>
+  <p>
+    Puedes cerrar sesión en cualquier momento desde el launcher o revocar el acceso desde la configuración de tu cuenta de Google en
+    <a href="https://myaccount.google.com/permissions">myaccount.google.com/permissions</a>.
+  </p>
+
+  <h2>4. Contacto</h2>
+  <p>
+    Si tienes dudas, puedes abrir un issue en
+    <a href="https://github.com/benj4ww/abyssal-launcher">github.com/benj4ww/abyssal-launcher</a>.
+  </p>
+</body>
+</html>
