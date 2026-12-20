@@ -3,64 +3,149 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Abyssal Launcher — Minecraft Java Launcher</title>
+  <title>Abyssal — Next-Gen Minecraft Client &amp; Launcher</title>
   <style>
     :root {
-      --bg: #16171b;
-      --surface: #202228;
-      --border: #323540;
-      --text: #eef0f5;
-      --muted: #9aa1b2;
-      --green: #89d15b;
-      --cyan: #00d2ff;
+      --bg: #07080d;
+      --surface: rgba(18, 20, 29, 0.78);
+      --border: rgba(255, 255, 255, 0.09);
+      --text: #f3f5fa;
+      --muted: #949cb0;
+      --cyan: #00e5ff;
+      --violet: #9d4edd;
+      --mint: #89d15b;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: radial-gradient(circle at 20% 10%, rgba(0, 210, 255, 0.08), transparent 40%),
-                  radial-gradient(circle at 80% 80%, rgba(137, 209, 91, 0.08), transparent 40%),
-                  var(--bg);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
       color: var(--text);
       line-height: 1.6;
-      min-height: 100vh;
+      overflow-x: hidden;
     }
-    .wrap { max-width: 960px; margin: 0 auto; padding: 32px 20px 64px; }
+    /* Animated ambient aurora */
+    .aurora {
+      position: fixed; inset: 0; z-index: -1; pointer-events: none;
+      background:
+        radial-gradient(600px circle at 15% 12%, rgba(0, 229, 255, 0.14), transparent 60%),
+        radial-gradient(700px circle at 85% 25%, rgba(157, 78, 221, 0.16), transparent 60%),
+        radial-gradient(500px circle at 50% 90%, rgba(137, 209, 91, 0.10), transparent 60%);
+    }
+    .grid-bg {
+      position: fixed; inset: 0; z-index: -1; pointer-events: none;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: radial-gradient(ellipse at center, black 35%, transparent 85%);
+    }
+
+    .wrap { max-width: 1060px; margin: 0 auto; padding: 28px 22px 80px; }
+
     nav {
       display: flex; align-items: center; justify-content: space-between;
-      padding-bottom: 36px; border-bottom: 1px solid var(--border);
+      padding: 14px 20px; border-radius: 14px;
+      background: rgba(14, 16, 24, 0.72); backdrop-filter: blur(14px);
+      border: 1px solid var(--border); position: sticky; top: 16px; z-index: 20;
     }
-    .brand { display: flex; align-items: center; gap: 12px; font-weight: 700; font-size: 1.2rem; }
-    .cube {
-      width: 32px; height: 32px; border-radius: 6px;
-      background: linear-gradient(180deg, var(--green) 0 42%, #6b4c35 42% 100%);
-      box-shadow: 0 4px 16px rgba(137, 209, 91, 0.25);
+    .brand { display: flex; align-items: center; gap: 12px; font-weight: 800; letter-spacing: 0.04em; font-size: 1.05rem; }
+    .emblem {
+      width: 30px; height: 30px; border-radius: 8px;
+      background: linear-gradient(135deg, var(--cyan), var(--violet));
+      display: grid; place-items: center; font-weight: 900; color: #07080d;
+      box-shadow: 0 0 20px rgba(0, 229, 255, 0.35);
     }
-    nav a { color: var(--muted); text-decoration: none; margin-left: 20px; font-size: 0.95rem; }
-    nav a:hover { color: var(--text); }
-    .hero { text-align: center; padding: 64px 0 48px; }
-    h1 { font-size: clamp(2.2rem, 5vw, 3.4rem); letter-spacing: -0.02em; margin-bottom: 16px; }
-    .hero p { color: var(--muted); max-width: 600px; margin: 0 auto 32px; font-size: 1.1rem; }
+    .nav-links { display: flex; gap: 22px; align-items: center; }
+    .nav-links a { color: var(--muted); text-decoration: none; font-size: 0.9rem; font-weight: 500; transition: color 0.15s; }
+    .nav-links a:hover { color: var(--text); }
+    .nav-cta {
+      padding: 8px 16px; border-radius: 8px; background: var(--text); color: #07080d !important;
+      font-weight: 700 !important;
+    }
+
+    .hero { text-align: center; padding: 86px 0 56px; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 14px; border-radius: 999px; font-size: 0.82rem; font-weight: 600;
+      background: rgba(0, 229, 255, 0.08); border: 1px solid rgba(0, 229, 255, 0.25);
+      color: var(--cyan); margin-bottom: 24px; letter-spacing: 0.04em;
+    }
+    h1 {
+      font-size: clamp(2.6rem, 6vw, 4.4rem); font-weight: 900; line-height: 1.08;
+      letter-spacing: -0.03em; margin-bottom: 20px;
+    }
+    .grad {
+      background: linear-gradient(90deg, #ffffff 0%, var(--cyan) 50%, var(--violet) 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .hero p { color: var(--muted); max-width: 640px; margin: 0 auto 36px; font-size: 1.12rem; }
     .cta { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
     .btn {
-      display: inline-block; padding: 13px 26px; border-radius: 8px; font-weight: 600;
-      text-decoration: none; transition: transform 0.12s ease, opacity 0.12s ease;
+      padding: 14px 28px; border-radius: 10px; font-weight: 700; text-decoration: none;
+      font-size: 0.98rem; transition: transform 0.15s ease, box-shadow 0.15s ease;
     }
-    .btn:hover { transform: translateY(-1px); opacity: 0.94; }
-    .btn-primary { background: var(--green); color: #111; }
-    .btn-secondary { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
-    .grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-      gap: 16px; margin-top: 32px;
+    .btn-primary {
+      background: linear-gradient(135deg, var(--cyan), #4cc9f0); color: #05070b;
+      box-shadow: 0 8px 30px rgba(0, 229, 255, 0.28);
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 36px rgba(0, 229, 255, 0.42); }
+    .btn-ghost {
+      background: var(--surface); color: var(--text); border: 1px solid var(--border);
+    }
+    .btn-ghost:hover { transform: translateY(-2px); border-color: rgba(255,255,255,0.25); }
+
+    .stats {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px; margin: 48px 0 72px;
+    }
+    .stat {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 20px; text-align: center;
+    }
+    .stat b { display: block; font-size: 1.8rem; font-weight: 800; color: var(--text); }
+    .stat span { font-size: 0.85rem; color: var(--muted); }
+
+    .section-title {
+      text-align: center; font-size: clamp(1.7rem, 3.5vw, 2.3rem);
+      font-weight: 800; letter-spacing: -0.02em; margin-bottom: 12px;
+    }
+    .section-sub { text-align: center; color: var(--muted); margin-bottom: 36px; }
+
+    .features {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 16px; margin-bottom: 84px;
     }
     .card {
       background: var(--surface); border: 1px solid var(--border);
-      border-radius: 10px; padding: 22px;
+      border-radius: 14px; padding: 24px; backdrop-filter: blur(10px);
+      transition: border-color 0.2s, transform 0.2s;
     }
-    .card h3 { font-size: 1.05rem; margin-bottom: 8px; color: var(--text); }
+    .card:hover { border-color: rgba(0, 229, 255, 0.35); transform: translateY(-3px); }
+    .tag {
+      display: inline-block; font-size: 0.72rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.08em; color: var(--cyan); margin-bottom: 10px;
+    }
+    .card h3 { font-size: 1.12rem; margin-bottom: 8px; }
     .card p { font-size: 0.92rem; color: var(--muted); }
+
+    /* Comparison table */
+    .compare {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; overflow: hidden; margin-bottom: 80px;
+      backdrop-filter: blur(12px);
+    }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 16px 22px; text-align: left; border-bottom: 1px solid var(--border); font-size: 0.94rem; }
+    th { background: rgba(255,255,255,0.03); font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+    tr:last-child td { border-bottom: none; }
+    .yes { color: var(--mint); font-weight: 700; }
+    .no { color: #ff6b6b; opacity: 0.85; }
+    .col-abyssal { background: rgba(0, 229, 255, 0.04); }
+
     footer {
-      margin-top: 64px; padding-top: 24px; border-top: 1px solid var(--border);
-      display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+      padding-top: 28px; border-top: 1px solid var(--border);
+      display: flex; justify-content: space-between; flex-wrap: wrap; gap: 14px;
       color: var(--muted); font-size: 0.88rem;
     }
     footer a { color: var(--muted); text-decoration: none; }
@@ -68,62 +153,134 @@
   </style>
 </head>
 <body>
+  <div class="aurora"></div>
+  <div class="grid-bg"></div>
+
   <div class="wrap">
     <nav>
-      <div class="brand"><div class="cube"></div>Abyssal Launcher</div>
-      <div>
-        <a href="https://github.com/benj4ww/abyssal-launcher">GitHub</a>
-        <a href="https://github.com/benj4ww/abyssal-launcher/releases/latest">Descargas</a>
+      <div class="brand"><div class="emblem">A</div>ABYSSAL</div>
+      <div class="nav-links">
+        <a href="#features">Features</a>
+        <a href="#compare">Comparativa</a>
         <a href="privacy.html">Privacidad</a>
+        <a class="nav-cta" href="https://github.com/benj4ww/abyssal-launcher/releases/latest">Descargar</a>
       </div>
     </nav>
 
     <section class="hero">
-      <h1>Minecraft Java, rápido y sin vueltas.</h1>
+      <div class="pill">✦ RUST NATIVO · FABRIC 1.21.1 · ZERO BLOAT</div>
+      <h1>El launcher de larp<br><span class="grad">que sí está bien hecho.</span></h1>
       <p>
-        Launcher ligero en Rust inspirado en Prism Launcher, con soporte de Fabric, Modrinth,
-        modpacks por código, backups de mundos en Google Drive y cliente 1.21.1 integrado.
+        Sin wrappers pesados de 500 MB, sin código cerrado sospechoso ni humo.
+        Abyssal combina velocidad nativa en Rust, estética dark limpia, backups en Google Drive
+        y un cliente visual 1.21.1 listo para jugar.
       </p>
       <div class="cta">
         <a class="btn btn-primary" href="https://github.com/benj4ww/abyssal-launcher/releases/latest">
-          Descargar para Windows
+          Descargar Abyssal (Windows)
         </a>
-        <a class="btn btn-secondary" href="https://github.com/benj4ww/abyssal-launcher">
-          Ver código fuente
+        <a class="btn btn-ghost" href="https://github.com/benj4ww/abyssal-launcher">
+          Ver código en GitHub
         </a>
       </div>
     </section>
 
-    <section class="grid">
+    <section class="stats">
+      <div class="stat"><b>~7 MB</b><span>Ejecutable nativo en Rust</span></div>
+      <div class="stat"><b>1 Clic</b><span>Backups de mundos en Drive</span></div>
+      <div class="stat"><b>100%</b><span>Open Source verificable</span></div>
+      <div class="stat"><b>Auto</b><span>Updates desde GitHub</span></div>
+    </section>
+
+    <h2 class="section-title" id="features">Todo lo que necesitas, nada que sobre</h2>
+    <p class="section-sub">Diseñado para abrir rápido, verse limpio y no comerse tus FPS.</p>
+
+    <section class="features">
       <div class="card">
-        <h3>Interfaz estilo Prism</h3>
-        <p>Gestión clara de instancias, perfiles de RAM/JVM, navegador de mods de Modrinth y consola integrada.</p>
+        <span class="tag">Interfaz</span>
+        <h3>Layout estilo Prism</h3>
+        <p>Grilla de instancias, panel de acciones rápido, perfiles de RAM/JVM y navegador de mods de Modrinth integrado.</p>
       </div>
       <div class="card">
-        <h3>Mundos en Google Drive</h3>
-        <p>Vincula tu cuenta de Google en un clic y sube backups comprimidos de tus mundos directamente a Drive.</p>
+        <span class="tag">Cloud Saves</span>
+        <h3>Google Drive en 1 clic</h3>
+        <p>Inicia sesión con tu cuenta de Google desde el navegador y sube backups comprimidos de tus mundos sin límites raros.</p>
       </div>
       <div class="card">
+        <span class="tag">Compartir</span>
         <h3>Modpacks por código</h3>
-        <p>Exporta tu instancia como un código <code>ABYSSAL-PACK:...</code> para compartirla al instante con amigos.</p>
+        <p>Exporta tu instancia entera en un código <code>ABYSSAL-PACK:...</code> y pásaselo a tus amigos para jugar lo mismo en segundos.</p>
       </div>
       <div class="card">
-        <h3>Actualizaciones automáticas</h3>
-        <p>Detecta nuevas versiones en GitHub Releases y actualiza el launcher automáticamente.</p>
-      </div>
-      <div class="card">
-        <h3>Discord Rich Presence</h3>
-        <p>Muestra en tu perfil de Discord qué instancia y versión de Minecraft estás jugando.</p>
-      </div>
-      <div class="card">
+        <span class="tag">Visual &amp; Larp</span>
         <h3>Abyssal Client 1.21.1</h3>
-        <p>Incluye HUD personalizable, ClickGUI responsivo, crosshair custom y optimizaciones de FPS para Fabric.</p>
+        <p>HUD minimalista, ClickGUI responsivo, crosshair custom, efectos visuales, zoom fluido y pantalla de inicio animada.</p>
       </div>
+      <div class="card">
+        <span class="tag">Social</span>
+        <h3>Discord Rich Presence</h3>
+        <p>Integración directa por IPC nativo de Windows mostrando tu instancia y versión activa en tiempo real.</p>
+      </div>
+      <div class="card">
+        <span class="tag">Rendimiento</span>
+        <h3>Stack de FPS real</h3>
+        <p>Instala automáticamente Sodium, Lithium, FerriteCore, ImmediatelyFast y e4mc para jugar con amigos sin pagar hosting.</p>
+      </div>
+    </section>
+
+    <h2 class="section-title" id="compare">¿Por qué Abyssal?</h2>
+    <p class="section-sub">La diferencia frente a ciertos launchers "estéticos" que prometen mucho y entregan bloat.</p>
+
+    <section class="compare">
+      <table>
+        <thead>
+          <tr>
+            <th>Característica</th>
+            <th class="col-abyssal">Abyssal Launcher</th>
+            <th>Otros launchers de "larp"</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Tecnología y peso</td>
+            <td class="col-abyssal yes">✓ Rust nativo (~7 MB, arranque instantáneo)</td>
+            <td class="no">✗ Electron / Chromium (300–500 MB de RAM)</td>
+          </tr>
+          <tr>
+            <td>Transparencia</td>
+            <td class="col-abyssal yes">✓ 100% Open Source en GitHub</td>
+            <td class="no">✗ Binarios cerrados / ofuscados</td>
+          </tr>
+          <tr>
+            <td>Mundos en la nube</td>
+            <td class="col-abyssal yes">✓ Gratis en tu propio Google Drive</td>
+            <td class="no">✗ No tiene o pide suscripción</td>
+          </tr>
+          <tr>
+            <td>Compartir modpacks</td>
+            <td class="col-abyssal yes">✓ Código ABYSSAL-PACK copiable en 1 clic</td>
+            <td class="no">✗ Subir zips gigantes a mano</td>
+          </tr>
+          <tr>
+            <td>Mods y libertad</td>
+            <td class="col-abyssal yes">✓ Modrinth libre + cualquier mod Fabric</td>
+            <td class="no">✗ Lista cerrada o rompe mods externos</td>
+          </tr>
+          <tr>
+            <td>Paywalls / Cosméticos pagos</td>
+            <td class="col-abyssal yes">✓ Cero. Todo desbloqueado de serie</td>
+            <td class="no">✗ Capas y funciones detrás de pago</td>
+          </tr>
+        </tbody>
+      </table>
     </section>
 
     <footer>
-      <span>Abyssal Launcher · Código abierto en GitHub</span>
-      <span><a href="privacy.html">Política de Privacidad</a></span>
+      <span>ABYSSAL LAUNCHER · Hecho en Rust para la comunidad</span>
+      <div>
+        <a href="https://github.com/benj4ww/abyssal-launcher">GitHub</a> ·
+        <a href="privacy.html">Política de Privacidad</a>
+      </div>
     </footer>
   </div>
 </body>
