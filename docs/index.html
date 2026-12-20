@@ -25,7 +25,6 @@
       overflow-x: hidden;
     }
 
-    /* Animated floating aurora orbs */
     .orb {
       position: fixed; border-radius: 50%; filter: blur(110px);
       z-index: -2; pointer-events: none; opacity: 0.42;
@@ -40,9 +39,7 @@
       100% { transform: translate(-30px, 40px) scale(0.96); }
     }
 
-    canvas#particles {
-      position: fixed; inset: 0; z-index: -1; pointer-events: none;
-    }
+    canvas#particles { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
 
     .grid-bg {
       position: fixed; inset: 0; z-index: -1; pointer-events: none;
@@ -53,37 +50,30 @@
       mask-image: radial-gradient(ellipse at center, black 30%, transparent 82%);
       animation: gridDrift 24s linear infinite;
     }
-    @keyframes gridDrift {
-      from { background-position: 0 0; }
-      to   { background-position: 52px 52px; }
-    }
+    @keyframes gridDrift { from { background-position: 0 0; } to { background-position: 52px 52px; } }
 
     .wrap { max-width: 1060px; margin: 0 auto; padding: 28px 22px 84px; }
 
     nav {
       display: flex; align-items: center; justify-content: space-between;
       padding: 13px 20px; border-radius: 14px;
-      background: rgba(12, 14, 22, 0.72); backdrop-filter: blur(16px);
+      background: rgba(12, 14, 22, 0.75); backdrop-filter: blur(16px);
       border: 1px solid var(--border); position: sticky; top: 16px; z-index: 20;
       animation: fadeDown 0.7s ease both;
     }
-    @keyframes fadeDown {
-      from { opacity: 0; transform: translateY(-16px); }
-      to   { opacity: 1; transform: translateY(0); }
-    }
+    @keyframes fadeDown { from { opacity: 0; transform: translateY(-16px); } to { opacity: 1; transform: translateY(0); } }
     .brand { display: flex; align-items: center; gap: 12px; font-weight: 800; letter-spacing: 0.06em; font-size: 1.05rem; }
     .emblem {
       width: 30px; height: 30px; border-radius: 8px;
       background: linear-gradient(135deg, var(--cyan), var(--violet));
       display: grid; place-items: center; font-weight: 900; color: #06070c;
-      box-shadow: 0 0 22px rgba(0, 229, 255, 0.45);
       animation: pulseGlow 3.2s ease-in-out infinite;
     }
     @keyframes pulseGlow {
       0%, 100% { box-shadow: 0 0 18px rgba(0, 229, 255, 0.4); }
       50%      { box-shadow: 0 0 32px rgba(157, 78, 221, 0.7); }
     }
-    .nav-links { display: flex; gap: 22px; align-items: center; }
+    .nav-links { display: flex; gap: 20px; align-items: center; flex-wrap: wrap; }
     .nav-links a { color: var(--muted); text-decoration: none; font-size: 0.9rem; font-weight: 500; transition: color 0.15s; }
     .nav-links a:hover { color: var(--text); }
     .nav-cta {
@@ -92,7 +82,7 @@
     }
     .nav-cta:hover { transform: scale(1.04); }
 
-    .hero { text-align: center; padding: 84px 0 44px; }
+    .hero { text-align: center; padding: 78px 0 36px; }
     .pill {
       display: inline-flex; align-items: center; gap: 8px;
       padding: 6px 15px; border-radius: 999px; font-size: 0.8rem; font-weight: 700;
@@ -101,7 +91,7 @@
       animation: fadeUp 0.7s ease 0.1s both;
     }
     h1 {
-      font-size: clamp(2.6rem, 6vw, 4.5rem); font-weight: 900; line-height: 1.06;
+      font-size: clamp(2.6rem, 6vw, 4.4rem); font-weight: 900; line-height: 1.06;
       letter-spacing: -0.03em; margin-bottom: 20px;
       animation: fadeUp 0.8s ease 0.2s both;
     }
@@ -111,17 +101,12 @@
       -webkit-background-clip: text; -webkit-text-fill-color: transparent;
       animation: gradFlow 6s linear infinite;
     }
-    @keyframes gradFlow {
-      to { background-position: 240% center; }
-    }
+    @keyframes gradFlow { to { background-position: 240% center; } }
     .hero p {
-      color: var(--muted); max-width: 640px; margin: 0 auto 36px; font-size: 1.12rem;
+      color: var(--muted); max-width: 640px; margin: 0 auto 32px; font-size: 1.12rem;
       animation: fadeUp 0.8s ease 0.3s both;
     }
-    .cta {
-      display: flex; gap: 14px; justify-content: center; flex-wrap: wrap;
-      animation: fadeUp 0.8s ease 0.4s both;
-    }
+    .cta { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; animation: fadeUp 0.8s ease 0.4s both; }
     .btn {
       position: relative; overflow: hidden;
       padding: 14px 28px; border-radius: 10px; font-weight: 700; text-decoration: none;
@@ -136,29 +121,71 @@
       background: linear-gradient(90deg, transparent, rgba(255,255,255,0.55), transparent);
       transform: skewX(-22deg); animation: sheen 3.8s ease-in-out infinite;
     }
-    @keyframes sheen {
-      0%, 60% { left: -120%; }
-      100%    { left: 160%; }
-    }
+    @keyframes sheen { 0%, 60% { left: -120%; } 100% { left: 160%; } }
     .btn-primary:hover { transform: translateY(-2px) scale(1.02); box-shadow: 0 14px 40px rgba(0, 229, 255, 0.48); }
-    .btn-ghost {
-      background: var(--surface); color: var(--text); border: 1px solid var(--border);
-    }
+    .btn-ghost { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
     .btn-ghost:hover { transform: translateY(-2px); border-color: rgba(255,255,255,0.28); }
+    .ver-note { margin-top: 14px; font-size: 0.84rem; color: var(--muted); animation: fadeUp 0.8s ease 0.5s both; }
 
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(22px); }
-      to   { opacity: 1; transform: translateY(0); }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Interactive 3D Launcher Mockup */
+    .mockup-stage { perspective: 1200px; margin: 46px 0 64px; animation: fadeUp 0.9s ease 0.45s both; }
+    .mockup {
+      background: #1e1e1e; border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 14px; overflow: hidden;
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.65), 0 0 60px rgba(0, 229, 255, 0.12);
+      transition: transform 0.15s ease-out;
+    }
+    .m-bar {
+      background: #2b2b2b; border-bottom: 1px solid #3c3c3c;
+      padding: 10px 14px; display: flex; align-items: center; justify-content: space-between;
+      font-size: 0.8rem; color: #ddd; flex-wrap: wrap; gap: 8px;
+    }
+    .m-bar-left { display: flex; gap: 8px; flex-wrap: wrap; }
+    .m-chip { background: #363638; border: 1px solid #4a4a4e; padding: 4px 10px; border-radius: 6px; font-size: 0.76rem; }
+    .m-chip.green { border-color: rgba(137, 209, 91, 0.5); color: var(--mint); }
+    .m-body { display: grid; grid-template-columns: 1fr 200px; min-height: 250px; }
+    @media (max-width: 680px) { .m-body { grid-template-columns: 1fr; } .m-right { border-left: none !important; border-top: 1px solid #3c3c3c; } }
+    .m-grid-wrap { padding: 16px; }
+    .m-group { font-size: 0.8rem; color: #ccc; font-weight: 700; padding-bottom: 8px; border-bottom: 1px solid #363636; margin-bottom: 14px; }
+    .m-grid { display: flex; gap: 14px; flex-wrap: wrap; }
+    .m-inst {
+      width: 112px; padding: 10px 6px 6px; border-radius: 6px; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 8px;
+      transition: transform 0.15s;
+    }
+    .m-inst:hover { transform: translateY(-2px); }
+    .grass {
+      width: 46px; height: 46px; border-radius: 7px;
+      background: linear-gradient(180deg, #8ece5c 0 42%, #6b4c35 42% 100%);
+      box-shadow: inset 0 -4px 0 rgba(0,0,0,0.2);
+    }
+    .m-lbl {
+      width: 100%; text-align: center; padding: 5px 4px; border-radius: 4px;
+      background: #28282b; color: #e2e2e2; font-size: 0.74rem; line-height: 1.25;
+    }
+    .m-inst.active .m-lbl { background: var(--mint); color: #111; font-weight: 700; }
+    .m-right {
+      background: #252526; border-left: 1px solid #3c3c3c; padding: 18px 14px;
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
+    }
+    .m-right .grass { width: 60px; height: 60px; }
+    .m-r-name { font-size: 0.88rem; font-weight: 700; margin: 4px 0 8px; text-align: center; }
+    .m-act {
+      width: 100%; text-align: left; padding: 5px 10px; border-radius: 5px;
+      font-size: 0.78rem; color: #d8d8d8; background: transparent; border: none;
+    }
+    .m-act.primary { background: rgba(137, 209, 91, 0.14); color: var(--mint); font-weight: 700; }
+    .m-status {
+      background: #252526; border-top: 1px solid #3c3c3c; padding: 6px 14px;
+      display: flex; justify-content: space-between; font-size: 0.74rem; color: #aaa;
     }
 
-    /* Scroll reveal */
     .reveal { opacity: 0; transform: translateY(28px); transition: opacity 0.7s ease, transform 0.7s ease; }
     .reveal.visible { opacity: 1; transform: translateY(0); }
 
-    .stats {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 14px; margin: 44px 0 76px;
-    }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin: 0 0 76px; }
     .stat {
       background: var(--surface); border: 1px solid var(--border);
       border-radius: 14px; padding: 22px; text-align: center;
@@ -168,16 +195,10 @@
     .stat b { display: block; font-size: 1.85rem; font-weight: 800; color: var(--text); }
     .stat span { font-size: 0.85rem; color: var(--muted); }
 
-    .section-title {
-      text-align: center; font-size: clamp(1.75rem, 3.5vw, 2.35rem);
-      font-weight: 800; letter-spacing: -0.02em; margin-bottom: 10px;
-    }
+    .section-title { text-align: center; font-size: clamp(1.75rem, 3.5vw, 2.35rem); font-weight: 800; letter-spacing: -0.02em; margin-bottom: 10px; }
     .section-sub { text-align: center; color: var(--muted); margin-bottom: 38px; }
 
-    .features {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
-      gap: 16px; margin-bottom: 86px;
-    }
+    .features { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; margin-bottom: 84px; }
     .card {
       position: relative; overflow: hidden;
       background: var(--surface); border: 1px solid var(--border);
@@ -191,27 +212,45 @@
     }
     .card:hover::before { opacity: 1; }
     .card:hover { border-color: rgba(0, 229, 255, 0.42); transform: translateY(-4px); }
-    .tag {
-      display: inline-block; font-size: 0.72rem; font-weight: 700; text-transform: uppercase;
-      letter-spacing: 0.08em; color: var(--cyan); margin-bottom: 10px;
-    }
+    .tag { display: inline-block; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--cyan); margin-bottom: 10px; }
     .card h3 { font-size: 1.12rem; margin-bottom: 8px; }
     .card p { font-size: 0.92rem; color: var(--muted); }
 
+    .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-bottom: 84px; }
+    .step {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 24px;
+    }
+    .step-num {
+      width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center;
+      font-weight: 800; color: #06070c; background: linear-gradient(135deg, var(--cyan), var(--mint));
+      margin-bottom: 14px;
+    }
+    .step h3 { font-size: 1.05rem; margin-bottom: 6px; }
+    .step p { font-size: 0.9rem; color: var(--muted); }
+
     .compare {
       background: var(--surface); border: 1px solid var(--border);
-      border-radius: 16px; overflow: hidden; margin-bottom: 80px;
-      backdrop-filter: blur(12px);
+      border-radius: 16px; overflow: hidden; margin-bottom: 84px; backdrop-filter: blur(12px);
     }
     table { width: 100%; border-collapse: collapse; }
     th, td { padding: 16px 22px; text-align: left; border-bottom: 1px solid var(--border); font-size: 0.94rem; }
     th { background: rgba(255,255,255,0.03); font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
-    tr { transition: background 0.15s; }
     tbody tr:hover { background: rgba(255,255,255,0.025); }
     tr:last-child td { border-bottom: none; }
     .yes { color: var(--mint); font-weight: 700; }
     .no { color: #ff6b6b; opacity: 0.85; }
     .col-abyssal { background: rgba(0, 229, 255, 0.045); }
+
+    .faq { max-width: 760px; margin: 0 auto 84px; display: flex; flex-direction: column; gap: 12px; }
+    details {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+      padding: 16px 20px; transition: border-color 0.2s;
+    }
+    details[open] { border-color: rgba(0, 229, 255, 0.35); }
+    summary { cursor: pointer; font-weight: 700; font-size: 0.98rem; list-style: none; display: flex; justify-content: space-between; align-items: center; }
+    summary::after { content: "+"; color: var(--cyan); font-size: 1.2rem; }
+    details[open] summary::after { content: "−"; }
+    details p { margin-top: 10px; color: var(--muted); font-size: 0.92rem; }
 
     footer {
       padding-top: 28px; border-top: 1px solid var(--border);
@@ -235,8 +274,9 @@
       <div class="nav-links">
         <a href="#features">Features</a>
         <a href="#compare">Comparativa</a>
+        <a href="#faq">FAQ</a>
         <a href="privacy.html">Privacidad</a>
-        <a class="nav-cta" href="https://github.com/benj4ww/abyssal-launcher/releases/latest">Descargar</a>
+        <a class="nav-cta" id="nav-dl" href="https://github.com/benj4ww/abyssal-launcher/releases/latest">Descargar</a>
       </div>
     </nav>
 
@@ -249,12 +289,61 @@
         y un cliente visual 1.21.1 listo para jugar.
       </p>
       <div class="cta">
-        <a class="btn btn-primary" href="https://github.com/benj4ww/abyssal-launcher/releases/latest">
+        <a class="btn btn-primary" id="hero-dl" href="https://github.com/benj4ww/abyssal-launcher/releases/latest">
           Descargar Abyssal (Windows)
         </a>
         <a class="btn btn-ghost" href="https://github.com/benj4ww/abyssal-launcher">
           Ver código en GitHub
         </a>
+      </div>
+      <div class="ver-note" id="ver-note">Cargando última versión desde GitHub Releases...</div>
+    </section>
+
+    <!-- Interactive Launcher Preview -->
+    <section class="mockup-stage">
+      <div class="mockup" id="mockup">
+        <div class="m-bar">
+          <div class="m-bar-left">
+            <span class="m-chip">➕ Añadir instancia</span>
+            <span class="m-chip">📁 Carpetas</span>
+            <span class="m-chip">⚙ Ajustes</span>
+            <span class="m-chip">📦 Importar</span>
+            <span class="m-chip green">☁ Google Drive ●</span>
+          </div>
+          <span class="m-chip">👤 mr_aura ▾</span>
+        </div>
+        <div class="m-body">
+          <div class="m-grid-wrap">
+            <div class="m-group">▾ No agrupado (haz clic en una instancia)</div>
+            <div class="m-grid">
+              <div class="m-inst active" data-name="Abyssal 1.21.1" data-ver="Minecraft 1.21.1 (Fabric) · 46 mods">
+                <div class="grass"></div>
+                <div class="m-lbl">Abyssal 1.21.1<br><small>1.21.1 · Fabric</small></div>
+              </div>
+              <div class="m-inst" data-name="Survival Amigos" data-ver="Minecraft 1.21.1 (Fabric + e4mc) · 23 mods">
+                <div class="grass"></div>
+                <div class="m-lbl">Survival Amigos<br><small>1.21.1 · e4mc</small></div>
+              </div>
+              <div class="m-inst" data-name="PvP Turbo" data-ver="Minecraft 1.21.1 (Horizon Turbo) · 18 mods">
+                <div class="grass"></div>
+                <div class="m-lbl">PvP Turbo<br><small>1.21.1 · FPS</small></div>
+              </div>
+            </div>
+          </div>
+          <div class="m-right">
+            <div class="grass"></div>
+            <div class="m-r-name" id="m-r-name">Abyssal 1.21.1</div>
+            <div class="m-act primary">▶ Iniciar</div>
+            <div class="m-act">⚙ Editar</div>
+            <div class="m-act">☁ Guardar mundos (Drive)</div>
+            <div class="m-act">📁 Carpeta</div>
+            <div class="m-act">📤 Exportar código</div>
+          </div>
+        </div>
+        <div class="m-status">
+          <span id="m-status-txt">Minecraft 1.21.1 (Fabric) · 46 mods</span>
+          <span style="color: var(--mint);">☁ Drive vinculado</span>
+        </div>
       </div>
     </section>
 
@@ -298,6 +387,26 @@
         <span class="tag">Rendimiento</span>
         <h3>Stack de FPS real</h3>
         <p>Instala automáticamente Sodium, Lithium, FerriteCore, ImmediatelyFast y e4mc para jugar con amigos sin pagar hosting.</p>
+      </div>
+    </section>
+
+    <h2 class="section-title reveal">Empieza en 30 segundos</h2>
+    <p class="section-sub reveal">Sin instaladores eternos ni configuraciones raras.</p>
+    <section class="steps reveal">
+      <div class="step">
+        <div class="step-num">1</div>
+        <h3>Descarga el ejecutable</h3>
+        <p>Baja <code>abyssal-launcher.exe</code> (~7 MB) desde GitHub Releases y ábrelo directamente.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <h3>Crea o importa tu instancia</h3>
+        <p>Elige tu versión de Minecraft + Fabric o pega un código <code>ABYSSAL-PACK:...</code> de un amigo.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <h3>Juega y guarda en la nube</h3>
+        <p>El launcher baja Java y los mods por ti. Vincula Google Drive para respaldar tus mundos en 1 clic.</p>
       </div>
     </section>
 
@@ -348,6 +457,27 @@
       </table>
     </section>
 
+    <h2 class="section-title reveal" id="faq">Preguntas frecuentes</h2>
+    <p class="section-sub reveal">Respuestas cortas y directas.</p>
+    <section class="faq reveal">
+      <details>
+        <summary>¿Es seguro? ¿Por qué Windows muestra SmartScreen?</summary>
+        <p>El código fuente completo es público en GitHub para que cualquiera lo revise o compile. SmartScreen aparece únicamente porque el ejecutable no tiene un certificado comercial pago.</p>
+      </details>
+      <details>
+        <summary>¿Cómo comparto mi modpack con un amigo?</summary>
+        <p>Selecciona tu instancia, haz clic en <b>Exportar</b> en el panel derecho, copia el código <code>ABYSSAL-PACK:...</code> y envíaselo. Tu amigo solo tiene que pegarlo en <b>Importar</b>.</p>
+      </details>
+      <details>
+        <summary>¿Cómo funciona el guardado en Google Drive?</summary>
+        <p>Haz clic en <b>Vincular Drive</b>, inicia sesión con Google en tu navegador y luego pulsa <b>Guardar mundos (Drive)</b>. El launcher comprime tu carpeta <code>saves/</code> y sube solo ese archivo a tu Drive.</p>
+      </details>
+      <details>
+        <summary>¿Tengo que descargar el launcher de nuevo en cada actualización?</summary>
+        <p>No. Abyssal revisa automáticamente GitHub Releases y actualiza el ejecutable cuando sale una versión nueva.</p>
+      </details>
+    </section>
+
     <footer>
       <span>ABYSSAL LAUNCHER · Hecho en Rust para la comunidad</span>
       <div>
@@ -358,18 +488,15 @@
   </div>
 
   <script>
-    // Scroll reveal animation
+    // Scroll reveal
     const io = new IntersectionObserver((entries) => {
       entries.forEach((e) => {
-        if (e.isIntersecting) {
-          e.target.classList.add("visible");
-          io.unobserve(e.target);
-        }
+        if (e.isIntersecting) { e.target.classList.add("visible"); io.unobserve(e.target); }
       });
-    }, { threshold: 0.12 });
+    }, { threshold: 0.1 });
     document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
 
-    // Spotlight hover effect on cards
+    // Spotlight on cards
     document.querySelectorAll(".card").forEach((card) => {
       card.addEventListener("mousemove", (e) => {
         const r = card.getBoundingClientRect();
@@ -378,45 +505,67 @@
       });
     });
 
-    // Subtle floating starfield canvas
+    // Interactive mockup selection + subtle 3D tilt
+    const mockup = document.getElementById("mockup");
+    document.querySelectorAll(".m-inst").forEach((el) => {
+      el.addEventListener("click", () => {
+        document.querySelectorAll(".m-inst").forEach((x) => x.classList.remove("active"));
+        el.classList.add("active");
+        document.getElementById("m-r-name").textContent = el.dataset.name;
+        document.getElementById("m-status-txt").textContent = el.dataset.ver;
+      });
+    });
+    mockup.addEventListener("mousemove", (e) => {
+      const r = mockup.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width - 0.5;
+      const y = (e.clientY - r.top) / r.height - 0.5;
+      mockup.style.transform = `rotateX(${(-y * 5).toFixed(2)}deg) rotateY(${(x * 5).toFixed(2)}deg)`;
+    });
+    mockup.addEventListener("mouseleave", () => { mockup.style.transform = "rotateX(0deg) rotateY(0deg)"; });
+
+    // Live GitHub Release version & direct .exe link
+    fetch("https://api.github.com/repos/benj4ww/abyssal-launcher/releases/latest")
+      .then((r) => r.ok ? r.json() : null)
+      .then((rel) => {
+        const note = document.getElementById("ver-note");
+        if (!rel || !rel.tag_name) { note.textContent = "Windows 10/11 (64-bit) · Gratis y Open Source"; return; }
+        const exe = (rel.assets || []).find((a) => a.name.endsWith(".exe"));
+        if (exe) {
+          document.getElementById("hero-dl").href = exe.browser_download_url;
+          document.getElementById("nav-dl").href = exe.browser_download_url;
+        }
+        note.textContent = `Última versión: ${rel.tag_name} · Windows 10/11 (64-bit) · Gratis y Open Source`;
+      })
+      .catch(() => { document.getElementById("ver-note").textContent = "Windows 10/11 (64-bit) · Gratis y Open Source"; });
+
+    // Floating starfield canvas
     const canvas = document.getElementById("particles");
     const ctx = canvas.getContext("2d");
     let w, h, pts;
     const mouse = { x: -999, y: -999 };
     window.addEventListener("mousemove", (e) => { mouse.x = e.clientX; mouse.y = e.clientY; });
-
     function resize() {
       w = canvas.width = window.innerWidth;
       h = canvas.height = window.innerHeight;
       pts = Array.from({ length: 48 }, () => ({
-        x: Math.random() * w,
-        y: Math.random() * h,
-        vx: (Math.random() - 0.5) * 0.35,
-        vy: (Math.random() - 0.5) * 0.35,
+        x: Math.random() * w, y: Math.random() * h,
+        vx: (Math.random() - 0.5) * 0.35, vy: (Math.random() - 0.5) * 0.35,
         r: Math.random() * 1.6 + 0.6
       }));
     }
     window.addEventListener("resize", resize);
     resize();
-
     function loop() {
       ctx.clearRect(0, 0, w, h);
       for (const p of pts) {
-        p.x = (p.x + p.vx + w) % w;
-        p.y = (p.y + p.vy + h) % h;
-        const dx = p.x - mouse.x, dy = p.y - mouse.y;
-        const dist = Math.hypot(dx, dy);
+        p.x = (p.x + p.vx + w) % w; p.y = (p.y + p.vy + h) % h;
+        const dist = Math.hypot(p.x - mouse.x, p.y - mouse.y);
         if (dist < 130) {
           ctx.strokeStyle = `rgba(0, 229, 255, ${(1 - dist / 130) * 0.25})`;
-          ctx.beginPath();
-          ctx.moveTo(p.x, p.y);
-          ctx.lineTo(mouse.x, mouse.y);
-          ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(mouse.x, mouse.y); ctx.stroke();
         }
         ctx.fillStyle = "rgba(210, 235, 255, 0.55)";
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
       }
       requestAnimationFrame(loop);
     }
