@@ -6,8 +6,8 @@
   <title>Abyssal — Next-Gen Minecraft Client &amp; Launcher</title>
   <style>
     :root {
-      --bg: #07080d;
-      --surface: rgba(18, 20, 29, 0.78);
+      --bg: #06070c;
+      --surface: rgba(16, 18, 28, 0.72);
       --border: rgba(255, 255, 255, 0.09);
       --text: #f3f5fa;
       --muted: #949cb0;
@@ -24,104 +24,173 @@
       line-height: 1.6;
       overflow-x: hidden;
     }
-    /* Animated ambient aurora */
-    .aurora {
-      position: fixed; inset: 0; z-index: -1; pointer-events: none;
-      background:
-        radial-gradient(600px circle at 15% 12%, rgba(0, 229, 255, 0.14), transparent 60%),
-        radial-gradient(700px circle at 85% 25%, rgba(157, 78, 221, 0.16), transparent 60%),
-        radial-gradient(500px circle at 50% 90%, rgba(137, 209, 91, 0.10), transparent 60%);
+
+    /* Animated floating aurora orbs */
+    .orb {
+      position: fixed; border-radius: 50%; filter: blur(110px);
+      z-index: -2; pointer-events: none; opacity: 0.42;
+      animation: floatOrb 16s ease-in-out infinite alternate;
     }
+    .orb-1 { width: 520px; height: 520px; top: -120px; left: -80px; background: var(--cyan); }
+    .orb-2 { width: 580px; height: 580px; top: 18%; right: -140px; background: var(--violet); animation-delay: -5s; animation-duration: 20s; }
+    .orb-3 { width: 420px; height: 420px; bottom: -100px; left: 35%; background: var(--mint); animation-delay: -9s; animation-duration: 18s; opacity: 0.24; }
+    @keyframes floatOrb {
+      0%   { transform: translate(0, 0) scale(1); }
+      50%  { transform: translate(45px, -35px) scale(1.08); }
+      100% { transform: translate(-30px, 40px) scale(0.96); }
+    }
+
+    canvas#particles {
+      position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    }
+
     .grid-bg {
       position: fixed; inset: 0; z-index: -1; pointer-events: none;
       background-image:
-        linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
-      background-size: 48px 48px;
-      mask-image: radial-gradient(ellipse at center, black 35%, transparent 85%);
+        linear-gradient(rgba(255,255,255,0.028) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.028) 1px, transparent 1px);
+      background-size: 52px 52px;
+      mask-image: radial-gradient(ellipse at center, black 30%, transparent 82%);
+      animation: gridDrift 24s linear infinite;
+    }
+    @keyframes gridDrift {
+      from { background-position: 0 0; }
+      to   { background-position: 52px 52px; }
     }
 
-    .wrap { max-width: 1060px; margin: 0 auto; padding: 28px 22px 80px; }
+    .wrap { max-width: 1060px; margin: 0 auto; padding: 28px 22px 84px; }
 
     nav {
       display: flex; align-items: center; justify-content: space-between;
-      padding: 14px 20px; border-radius: 14px;
-      background: rgba(14, 16, 24, 0.72); backdrop-filter: blur(14px);
+      padding: 13px 20px; border-radius: 14px;
+      background: rgba(12, 14, 22, 0.72); backdrop-filter: blur(16px);
       border: 1px solid var(--border); position: sticky; top: 16px; z-index: 20;
+      animation: fadeDown 0.7s ease both;
     }
-    .brand { display: flex; align-items: center; gap: 12px; font-weight: 800; letter-spacing: 0.04em; font-size: 1.05rem; }
+    @keyframes fadeDown {
+      from { opacity: 0; transform: translateY(-16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .brand { display: flex; align-items: center; gap: 12px; font-weight: 800; letter-spacing: 0.06em; font-size: 1.05rem; }
     .emblem {
       width: 30px; height: 30px; border-radius: 8px;
       background: linear-gradient(135deg, var(--cyan), var(--violet));
-      display: grid; place-items: center; font-weight: 900; color: #07080d;
-      box-shadow: 0 0 20px rgba(0, 229, 255, 0.35);
+      display: grid; place-items: center; font-weight: 900; color: #06070c;
+      box-shadow: 0 0 22px rgba(0, 229, 255, 0.45);
+      animation: pulseGlow 3.2s ease-in-out infinite;
+    }
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 18px rgba(0, 229, 255, 0.4); }
+      50%      { box-shadow: 0 0 32px rgba(157, 78, 221, 0.7); }
     }
     .nav-links { display: flex; gap: 22px; align-items: center; }
     .nav-links a { color: var(--muted); text-decoration: none; font-size: 0.9rem; font-weight: 500; transition: color 0.15s; }
     .nav-links a:hover { color: var(--text); }
     .nav-cta {
-      padding: 8px 16px; border-radius: 8px; background: var(--text); color: #07080d !important;
-      font-weight: 700 !important;
+      padding: 8px 16px; border-radius: 8px; background: var(--text); color: #06070c !important;
+      font-weight: 700 !important; transition: transform 0.15s !important;
     }
+    .nav-cta:hover { transform: scale(1.04); }
 
-    .hero { text-align: center; padding: 86px 0 56px; }
+    .hero { text-align: center; padding: 84px 0 44px; }
     .pill {
       display: inline-flex; align-items: center; gap: 8px;
-      padding: 6px 14px; border-radius: 999px; font-size: 0.82rem; font-weight: 600;
-      background: rgba(0, 229, 255, 0.08); border: 1px solid rgba(0, 229, 255, 0.25);
-      color: var(--cyan); margin-bottom: 24px; letter-spacing: 0.04em;
+      padding: 6px 15px; border-radius: 999px; font-size: 0.8rem; font-weight: 700;
+      background: rgba(0, 229, 255, 0.08); border: 1px solid rgba(0, 229, 255, 0.28);
+      color: var(--cyan); margin-bottom: 24px; letter-spacing: 0.06em;
+      animation: fadeUp 0.7s ease 0.1s both;
     }
     h1 {
-      font-size: clamp(2.6rem, 6vw, 4.4rem); font-weight: 900; line-height: 1.08;
+      font-size: clamp(2.6rem, 6vw, 4.5rem); font-weight: 900; line-height: 1.06;
       letter-spacing: -0.03em; margin-bottom: 20px;
+      animation: fadeUp 0.8s ease 0.2s both;
     }
     .grad {
-      background: linear-gradient(90deg, #ffffff 0%, var(--cyan) 50%, var(--violet) 100%);
+      background: linear-gradient(90deg, #ffffff, var(--cyan), var(--violet), var(--mint), #ffffff);
+      background-size: 240% auto;
       -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      animation: gradFlow 6s linear infinite;
     }
-    .hero p { color: var(--muted); max-width: 640px; margin: 0 auto 36px; font-size: 1.12rem; }
-    .cta { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+    @keyframes gradFlow {
+      to { background-position: 240% center; }
+    }
+    .hero p {
+      color: var(--muted); max-width: 640px; margin: 0 auto 36px; font-size: 1.12rem;
+      animation: fadeUp 0.8s ease 0.3s both;
+    }
+    .cta {
+      display: flex; gap: 14px; justify-content: center; flex-wrap: wrap;
+      animation: fadeUp 0.8s ease 0.4s both;
+    }
     .btn {
+      position: relative; overflow: hidden;
       padding: 14px 28px; border-radius: 10px; font-weight: 700; text-decoration: none;
-      font-size: 0.98rem; transition: transform 0.15s ease, box-shadow 0.15s ease;
+      font-size: 0.98rem; transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s;
     }
     .btn-primary {
       background: linear-gradient(135deg, var(--cyan), #4cc9f0); color: #05070b;
-      box-shadow: 0 8px 30px rgba(0, 229, 255, 0.28);
+      box-shadow: 0 8px 32px rgba(0, 229, 255, 0.3);
     }
-    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 36px rgba(0, 229, 255, 0.42); }
+    .btn-primary::after {
+      content: ""; position: absolute; top: 0; left: -120%; width: 70%; height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.55), transparent);
+      transform: skewX(-22deg); animation: sheen 3.8s ease-in-out infinite;
+    }
+    @keyframes sheen {
+      0%, 60% { left: -120%; }
+      100%    { left: 160%; }
+    }
+    .btn-primary:hover { transform: translateY(-2px) scale(1.02); box-shadow: 0 14px 40px rgba(0, 229, 255, 0.48); }
     .btn-ghost {
       background: var(--surface); color: var(--text); border: 1px solid var(--border);
     }
-    .btn-ghost:hover { transform: translateY(-2px); border-color: rgba(255,255,255,0.25); }
+    .btn-ghost:hover { transform: translateY(-2px); border-color: rgba(255,255,255,0.28); }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(22px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Scroll reveal */
+    .reveal { opacity: 0; transform: translateY(28px); transition: opacity 0.7s ease, transform 0.7s ease; }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
 
     .stats {
       display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 14px; margin: 48px 0 72px;
+      gap: 14px; margin: 44px 0 76px;
     }
     .stat {
       background: var(--surface); border: 1px solid var(--border);
-      border-radius: 14px; padding: 20px; text-align: center;
+      border-radius: 14px; padding: 22px; text-align: center;
+      backdrop-filter: blur(10px); transition: transform 0.2s, border-color 0.2s;
     }
-    .stat b { display: block; font-size: 1.8rem; font-weight: 800; color: var(--text); }
+    .stat:hover { transform: translateY(-4px); border-color: rgba(0, 229, 255, 0.35); }
+    .stat b { display: block; font-size: 1.85rem; font-weight: 800; color: var(--text); }
     .stat span { font-size: 0.85rem; color: var(--muted); }
 
     .section-title {
-      text-align: center; font-size: clamp(1.7rem, 3.5vw, 2.3rem);
-      font-weight: 800; letter-spacing: -0.02em; margin-bottom: 12px;
+      text-align: center; font-size: clamp(1.75rem, 3.5vw, 2.35rem);
+      font-weight: 800; letter-spacing: -0.02em; margin-bottom: 10px;
     }
-    .section-sub { text-align: center; color: var(--muted); margin-bottom: 36px; }
+    .section-sub { text-align: center; color: var(--muted); margin-bottom: 38px; }
 
     .features {
       display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
-      gap: 16px; margin-bottom: 84px;
+      gap: 16px; margin-bottom: 86px;
     }
     .card {
+      position: relative; overflow: hidden;
       background: var(--surface); border: 1px solid var(--border);
-      border-radius: 14px; padding: 24px; backdrop-filter: blur(10px);
-      transition: border-color 0.2s, transform 0.2s;
+      border-radius: 14px; padding: 24px; backdrop-filter: blur(12px);
+      transition: border-color 0.25s, transform 0.25s;
     }
-    .card:hover { border-color: rgba(0, 229, 255, 0.35); transform: translateY(-3px); }
+    .card::before {
+      content: ""; position: absolute; inset: 0; opacity: 0; transition: opacity 0.25s;
+      background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%), rgba(0, 229, 255, 0.14), transparent 65%);
+      pointer-events: none;
+    }
+    .card:hover::before { opacity: 1; }
+    .card:hover { border-color: rgba(0, 229, 255, 0.42); transform: translateY(-4px); }
     .tag {
       display: inline-block; font-size: 0.72rem; font-weight: 700; text-transform: uppercase;
       letter-spacing: 0.08em; color: var(--cyan); margin-bottom: 10px;
@@ -129,7 +198,6 @@
     .card h3 { font-size: 1.12rem; margin-bottom: 8px; }
     .card p { font-size: 0.92rem; color: var(--muted); }
 
-    /* Comparison table */
     .compare {
       background: var(--surface); border: 1px solid var(--border);
       border-radius: 16px; overflow: hidden; margin-bottom: 80px;
@@ -138,10 +206,12 @@
     table { width: 100%; border-collapse: collapse; }
     th, td { padding: 16px 22px; text-align: left; border-bottom: 1px solid var(--border); font-size: 0.94rem; }
     th { background: rgba(255,255,255,0.03); font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+    tr { transition: background 0.15s; }
+    tbody tr:hover { background: rgba(255,255,255,0.025); }
     tr:last-child td { border-bottom: none; }
     .yes { color: var(--mint); font-weight: 700; }
     .no { color: #ff6b6b; opacity: 0.85; }
-    .col-abyssal { background: rgba(0, 229, 255, 0.04); }
+    .col-abyssal { background: rgba(0, 229, 255, 0.045); }
 
     footer {
       padding-top: 28px; border-top: 1px solid var(--border);
@@ -153,8 +223,11 @@
   </style>
 </head>
 <body>
-  <div class="aurora"></div>
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
   <div class="grid-bg"></div>
+  <canvas id="particles"></canvas>
 
   <div class="wrap">
     <nav>
@@ -169,9 +242,9 @@
 
     <section class="hero">
       <div class="pill">✦ RUST NATIVO · FABRIC 1.21.1 · ZERO BLOAT</div>
-      <h1>El launcher de larp<br><span class="grad">que sí está bien hecho.</span></h1>
+      <h1>El launcher de Minecraft<br><span class="grad">que sí está bien hecho.</span></h1>
       <p>
-        Sin wrappers pesados de 500 MB, sin código cerrado sospechoso ni humo.
+        Sin wrappers pesados de 500 MB, sin código cerrado sospechoso ni relleno.
         Abyssal combina velocidad nativa en Rust, estética dark limpia, backups en Google Drive
         y un cliente visual 1.21.1 listo para jugar.
       </p>
@@ -185,59 +258,59 @@
       </div>
     </section>
 
-    <section class="stats">
+    <section class="stats reveal">
       <div class="stat"><b>~7 MB</b><span>Ejecutable nativo en Rust</span></div>
       <div class="stat"><b>1 Clic</b><span>Backups de mundos en Drive</span></div>
       <div class="stat"><b>100%</b><span>Open Source verificable</span></div>
       <div class="stat"><b>Auto</b><span>Updates desde GitHub</span></div>
     </section>
 
-    <h2 class="section-title" id="features">Todo lo que necesitas, nada que sobre</h2>
-    <p class="section-sub">Diseñado para abrir rápido, verse limpio y no comerse tus FPS.</p>
+    <h2 class="section-title reveal" id="features">Todo lo que necesitas, nada que sobre</h2>
+    <p class="section-sub reveal">Diseñado para abrir rápido, verse limpio y no comerse tus FPS.</p>
 
     <section class="features">
-      <div class="card">
+      <div class="card reveal">
         <span class="tag">Interfaz</span>
         <h3>Layout estilo Prism</h3>
         <p>Grilla de instancias, panel de acciones rápido, perfiles de RAM/JVM y navegador de mods de Modrinth integrado.</p>
       </div>
-      <div class="card">
+      <div class="card reveal">
         <span class="tag">Cloud Saves</span>
         <h3>Google Drive en 1 clic</h3>
         <p>Inicia sesión con tu cuenta de Google desde el navegador y sube backups comprimidos de tus mundos sin límites raros.</p>
       </div>
-      <div class="card">
+      <div class="card reveal">
         <span class="tag">Compartir</span>
         <h3>Modpacks por código</h3>
         <p>Exporta tu instancia entera en un código <code>ABYSSAL-PACK:...</code> y pásaselo a tus amigos para jugar lo mismo en segundos.</p>
       </div>
-      <div class="card">
-        <span class="tag">Visual &amp; Larp</span>
+      <div class="card reveal">
+        <span class="tag">Cliente Visual</span>
         <h3>Abyssal Client 1.21.1</h3>
         <p>HUD minimalista, ClickGUI responsivo, crosshair custom, efectos visuales, zoom fluido y pantalla de inicio animada.</p>
       </div>
-      <div class="card">
+      <div class="card reveal">
         <span class="tag">Social</span>
         <h3>Discord Rich Presence</h3>
         <p>Integración directa por IPC nativo de Windows mostrando tu instancia y versión activa en tiempo real.</p>
       </div>
-      <div class="card">
+      <div class="card reveal">
         <span class="tag">Rendimiento</span>
         <h3>Stack de FPS real</h3>
         <p>Instala automáticamente Sodium, Lithium, FerriteCore, ImmediatelyFast y e4mc para jugar con amigos sin pagar hosting.</p>
       </div>
     </section>
 
-    <h2 class="section-title" id="compare">¿Por qué Abyssal?</h2>
-    <p class="section-sub">La diferencia frente a ciertos launchers "estéticos" que prometen mucho y entregan bloat.</p>
+    <h2 class="section-title reveal" id="compare">¿Por qué Abyssal?</h2>
+    <p class="section-sub reveal">La diferencia frente a ciertos launchers "estéticos" que prometen mucho y entregan bloat.</p>
 
-    <section class="compare">
+    <section class="compare reveal">
       <table>
         <thead>
           <tr>
             <th>Característica</th>
             <th class="col-abyssal">Abyssal Launcher</th>
-            <th>Otros launchers de "larp"</th>
+            <th>Otros launchers "estéticos"</th>
           </tr>
         </thead>
         <tbody>
@@ -283,5 +356,71 @@
       </div>
     </footer>
   </div>
+
+  <script>
+    // Scroll reveal animation
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        if (e.isIntersecting) {
+          e.target.classList.add("visible");
+          io.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.12 });
+    document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
+
+    // Spotlight hover effect on cards
+    document.querySelectorAll(".card").forEach((card) => {
+      card.addEventListener("mousemove", (e) => {
+        const r = card.getBoundingClientRect();
+        card.style.setProperty("--mx", (e.clientX - r.left) + "px");
+        card.style.setProperty("--my", (e.clientY - r.top) + "px");
+      });
+    });
+
+    // Subtle floating starfield canvas
+    const canvas = document.getElementById("particles");
+    const ctx = canvas.getContext("2d");
+    let w, h, pts;
+    const mouse = { x: -999, y: -999 };
+    window.addEventListener("mousemove", (e) => { mouse.x = e.clientX; mouse.y = e.clientY; });
+
+    function resize() {
+      w = canvas.width = window.innerWidth;
+      h = canvas.height = window.innerHeight;
+      pts = Array.from({ length: 48 }, () => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        vx: (Math.random() - 0.5) * 0.35,
+        vy: (Math.random() - 0.5) * 0.35,
+        r: Math.random() * 1.6 + 0.6
+      }));
+    }
+    window.addEventListener("resize", resize);
+    resize();
+
+    function loop() {
+      ctx.clearRect(0, 0, w, h);
+      for (const p of pts) {
+        p.x = (p.x + p.vx + w) % w;
+        p.y = (p.y + p.vy + h) % h;
+        const dx = p.x - mouse.x, dy = p.y - mouse.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist < 130) {
+          ctx.strokeStyle = `rgba(0, 229, 255, ${(1 - dist / 130) * 0.25})`;
+          ctx.beginPath();
+          ctx.moveTo(p.x, p.y);
+          ctx.lineTo(mouse.x, mouse.y);
+          ctx.stroke();
+        }
+        ctx.fillStyle = "rgba(210, 235, 255, 0.55)";
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      requestAnimationFrame(loop);
+    }
+    loop();
+  </script>
 </body>
 </html>
