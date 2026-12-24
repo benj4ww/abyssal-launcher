@@ -77,7 +77,7 @@ public final class LarpConfig {
 
     public static final Map<String, Module> MODULES = new LinkedHashMap<>();
     public static Theme theme = Theme.MONOCHROME;
-    public static TimeMode timeMode = TimeMode.MIDNIGHT;
+    public static TimeMode timeMode = TimeMode.OFF;
     public static boolean splashOnStartup = true;
     public static boolean splashDismissed = false;
     public static float zoomFactor = 0.28f;
@@ -94,18 +94,18 @@ public final class LarpConfig {
         reg("TargetHUD", "Sleek target HP & distance card", Category.HUD, true);
         reg("CustomCrosshair", "Minimal reactive crosshair", Category.HUD, true);
         reg("DamageMarkers", "Floating hit popups & crypto tags", Category.HUD, true);
-        // Visual & Larp
-        reg("SkyCubes", "Floating 3D wireframe cubes in sky", Category.VISUAL, true);
-        reg("WorldColor", "Custom sky & horizon tint dome", Category.VISUAL, true);
-        reg("PlayerTrail", "3D ribbon trail behind player", Category.VISUAL, true);
-        reg("JumpFX", "Expanding 3D ring on jump", Category.VISUAL, true);
-        reg("HitFX", "3D shockwave & sparks on hit", Category.VISUAL, true);
-        reg("AmbientParticles", "Floating glow specks in world", Category.VISUAL, true);
-        reg("BlockOverlay", "Clean glowing target block box", Category.VISUAL, true);
-        // Crypto & Aura
-        reg("CryptoCoins", "3D Bitcoin & ETH floating in sky", Category.CRYPTO, true);
-        reg("BitcoinAura", "Orbiting 3D Bitcoin coins (F5)", Category.CRYPTO, true);
-        reg("ChinaHat", "Glowing 3D halo crown above head (F5)", Category.CRYPTO, true);
+        // Visual & World FX (off by default on new instances)
+        reg("SkyCubes", "Floating 3D wireframe cubes in sky", Category.VISUAL, false);
+        reg("WorldColor", "Custom sky & horizon tint dome", Category.VISUAL, false);
+        reg("PlayerTrail", "3D ribbon trail behind player", Category.VISUAL, false);
+        reg("JumpFX", "Expanding 3D ring on jump", Category.VISUAL, false);
+        reg("HitFX", "3D shockwave & sparks on hit", Category.VISUAL, false);
+        reg("AmbientParticles", "Floating glow specks in world", Category.VISUAL, false);
+        reg("BlockOverlay", "Clean glowing target block box", Category.VISUAL, false);
+        // Crypto & Aura (off by default on new instances)
+        reg("CryptoCoins", "3D Bitcoin & ETH floating in sky", Category.CRYPTO, false);
+        reg("BitcoinAura", "Orbiting 3D Bitcoin coins (F5)", Category.CRYPTO, false);
+        reg("ChinaHat", "Glowing 3D halo crown above head (F5)", Category.CRYPTO, false);
         // Render & UI
         reg("CleanMenus", "Abyssal aesthetic on all vanilla menus", Category.RENDER, true);
         reg("Zoom+", "Hold C for smooth camera zoom", Category.RENDER, true);

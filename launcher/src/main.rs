@@ -1405,7 +1405,7 @@ impl App {
                     }
                 } else {
                     ui.vertical_centered(|ui| {
-                        ui.label(RichText::new("Bienvenido a Abyssal One").size(22.0).strong().color(TEXT_PRI));
+                        ui.label(RichText::new("Bienvenido a Abyssal Launcher").size(22.0).strong().color(TEXT_PRI));
                         ui.add_space(6.0);
                         ui.label(RichText::new("Crea tu primer cluster o elige un preset de OneClient abajo.").color(TEXT_SEC));
                     });
@@ -1990,7 +1990,7 @@ impl App {
 
     fn ui_one_settings(&mut self, ui: &mut egui::Ui) {
         let glass = Color32::from_rgba_unmultiplied(18, 22, 32, 220);
-        ui.label(RichText::new("AJUSTES DE ABYSSAL ONE").size(16.0).strong().color(TEXT_PRI));
+        ui.label(RichText::new("AJUSTES DE ABYSSAL LAUNCHER").size(16.0).strong().color(TEXT_PRI));
         ui.add_space(10.0);
         egui::Frame::none()
             .fill(glass)
@@ -2113,14 +2113,14 @@ impl eframe::App for App {
                 ui.painter().text(
                     Pos2::new(br.left() + 34.0, br.center().y - 6.0),
                     Align2::LEFT_CENTER,
-                    "Abyssal One",
+                    "Abyssal Launcher",
                     FontId::proportional(17.5),
                     TEXT_PRI,
                 );
                 ui.painter().text(
                     Pos2::new(br.left() + 34.0, br.center().y + 10.0),
                     Align2::LEFT_CENTER,
-                    "ONECLIENT EDITION",
+                    "HORIZON EDITION",
                     FontId::monospace(9.0),
                     accent,
                 );

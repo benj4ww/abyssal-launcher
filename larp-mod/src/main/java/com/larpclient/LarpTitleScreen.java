@@ -95,9 +95,9 @@ public class LarpTitleScreen extends Screen {
         ctx.getMatrices().push();
         ctx.getMatrices().translate(cx + 12f, headerY - 4f, 0f);
         ctx.getMatrices().scale(1.45f, 1.45f, 1f);
-        ctx.drawCenteredTextWithShadow(this.textRenderer, "Abyssal One", 0, 0, 0xFFF4F7FC);
+        ctx.drawCenteredTextWithShadow(this.textRenderer, "Abyssal Client", 0, 0, 0xFFF4F7FC);
         ctx.getMatrices().pop();
-        ctx.drawCenteredTextWithShadow(this.textRenderer, "ONECLIENT · FABRIC 1.21.1", (int) cx + 10, headerY + 14, accent);
+        ctx.drawCenteredTextWithShadow(this.textRenderer, "ABYSSAL · FABRIC 1.21.1", (int) cx + 10, headerY + 14, accent);
 
         // OneClient Polyglass rounded button cards
         int btnW = 196;
