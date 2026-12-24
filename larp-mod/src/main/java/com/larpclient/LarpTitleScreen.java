@@ -30,6 +30,7 @@ public class LarpTitleScreen extends Screen {
     private Supplier<SkinTextures> skinSupplier;
     private long openTimeMs;
     private long waveUntilMs;
+    private int emoteIndex = 0;
 
     public LarpTitleScreen() {
         super(Text.literal("Abyssal Client"));
@@ -76,38 +77,56 @@ public class LarpTitleScreen extends Screen {
         WaveBg.drawBackdrop(ctx, w, h, true);
 
         float cx = w * 0.5f;
-        int headerY = (int) (h * 0.25f);
+        int headerY = (int) (h * 0.20f);
+        int accent = LarpConfig.theme.primary;
+        int accentRgb = accent & 0xFFFFFF;
 
-        // Star emblem + Abyssal Client title
-        WaveBg.drawStarEmblem(ctx, cx - 64f, headerY + 4f, 12.0f, 1.8f, LarpConfig.theme.primary & 0xFFFFFF, 0.95f, 0f);
+        // Top-left OneClient profile pill
+        if (this.client != null) {
+            String uname = this.client.getSession().getUsername();
+            String badge = "● " + uname;
+            int bw = this.textRenderer.getWidth(badge) + 16;
+            WaveBg.drawRoundedCard(ctx, 12, 12, bw, 20, 0xCC111622, 0x33FFFFFF);
+            ctx.drawTextWithShadow(this.textRenderer, badge, 20, 18, accent);
+        }
+
+        // Star emblem + Abyssal OneClient title
+        WaveBg.drawStarEmblem(ctx, cx - 68f, headerY + 4f, 13.0f, 1.9f, accentRgb, 0.98f, 0f);
         ctx.getMatrices().push();
-        ctx.getMatrices().translate(cx + 12f, headerY - 2f, 0f);
-        ctx.getMatrices().scale(1.35f, 1.35f, 1f);
-        ctx.drawCenteredTextWithShadow(this.textRenderer, "Abyssal Client", 0, 0, 0xFFF2F4F8);
+        ctx.getMatrices().translate(cx + 12f, headerY - 4f, 0f);
+        ctx.getMatrices().scale(1.45f, 1.45f, 1f);
+        ctx.drawCenteredTextWithShadow(this.textRenderer, "Abyssal One", 0, 0, 0xFFF4F7FC);
         ctx.getMatrices().pop();
+        ctx.drawCenteredTextWithShadow(this.textRenderer, "ONECLIENT · FABRIC 1.21.1", (int) cx + 10, headerY + 14, accent);
 
-        // Centered minimal menu items
-        int startY = (int) (h * 0.40f);
-        int rowH = 26;
+        // OneClient Polyglass rounded button cards
+        int btnW = 196;
+        int btnH = 24;
+        int gap = 6;
+        int bx = (int) cx - btnW / 2;
+        int startY = (int) (h * 0.36f);
         for (int i = 0; i < items.size(); i++) {
-            int y = startY + i * rowH;
-            boolean hovered = Math.abs(mouseX - cx) < 88 && mouseY >= y - 4 && mouseY <= y + 14;
-            int color = hovered ? 0xFFFFFFFF : 0xFFA2A8B4;
-            if (hovered) {
-                ctx.fill((int) cx - 64, y + 12, (int) cx + 64, y + 13, 0x55FFFFFF);
-            }
-            ctx.drawCenteredTextWithShadow(this.textRenderer, items.get(i).label(), (int) cx, y, color);
+            int y = startY + i * (btnH + gap);
+            boolean hovered = mouseX >= bx && mouseX <= bx + btnW && mouseY >= y && mouseY <= y + btnH;
+            boolean primary = (i == 0);
+            int bg = primary
+                    ? (hovered ? (0xEE000000 | accentRgb) : (0xCC000000 | accentRgb))
+                    : (hovered ? 0xDD1D2434 : 0xBB111622);
+            int border = hovered ? (0xAA000000 | accentRgb) : 0x30FFFFFF;
+            WaveBg.drawRoundedCard(ctx, bx, y, btnW, btnH, bg, border);
+            int txtCol = primary ? 0xFFFFFFFF : (hovered ? 0xFFFFFFFF : 0xFFD0D6E2);
+            ctx.drawCenteredTextWithShadow(this.textRenderer, items.get(i).label(), (int) cx, y + 8, txtCol);
         }
 
         // Bottom-left theme toggle button
         String themeTxt = "Theme: " + LarpConfig.theme.label;
-        int tw = this.textRenderer.getWidth(themeTxt) + 14;
-        boolean themeHover = mouseX >= 10 && mouseX <= 10 + tw && mouseY >= h - 26 && mouseY <= h - 8;
-        WaveBg.drawRoundedCard(ctx, 10, h - 26, tw, 18, themeHover ? 0x55222630 : 0x3314161C, themeHover ? 0x66FFFFFF : 0x22FFFFFF);
-        ctx.drawTextWithShadow(this.textRenderer, themeTxt, 17, h - 21, themeHover ? 0xFFFFFFFF : 0xFF9EA5B0);
+        int tw = this.textRenderer.getWidth(themeTxt) + 16;
+        boolean themeHover = mouseX >= 12 && mouseX <= 12 + tw && mouseY >= h - 28 && mouseY <= h - 8;
+        WaveBg.drawRoundedCard(ctx, 12, h - 28, tw, 20, themeHover ? 0xCC1E2535 : 0xAA111622, themeHover ? accent : 0x28FFFFFF);
+        ctx.drawTextWithShadow(this.textRenderer, themeTxt, 20, h - 22, themeHover ? 0xFFFFFFFF : accent);
 
         // Right-side 3D player skin facing the viewer and looking toward cursor
-        drawPlayerPreview(ctx, (int) (w * 0.80f), (int) (h * 0.62f), 46, mouseX, mouseY);
+        drawPlayerPreview(ctx, (int) (w * 0.82f), (int) (h * 0.62f), 46, mouseX, mouseY);
     }
 
     private void drawPlayerPreview(DrawContext ctx, int targetX, int targetY, int scale, int mouseX, int mouseY) {
@@ -134,11 +153,12 @@ public class LarpTitleScreen extends Screen {
         float jumpOffset = waving ? Math.abs((float) Math.sin(waveElapsed * Math.PI * 2.0f)) * 10.0f : 0f;
         int y = (int) (targetY - runBob - jumpOffset);
 
-        boolean hovered = !running && Math.abs(mouseX - x) < 28 && mouseY >= y - 42 && mouseY <= y + 76;
+        boolean hovered = !running && Math.abs(mouseX - x) < 38 && mouseY >= y - 55 && mouseY <= y + 85;
 
-        float yaw = Math.max(-35f, Math.min(35f, (mouseX - x) / 6.0f)) + (float) Math.sin(t * 0.7) * 4.0f;
-        float pitch = Math.max(-22f, Math.min(22f, (mouseY - (y - scale * 0.3f)) / 7.0f));
+        float yaw = Math.max(-40f, Math.min(40f, (mouseX - x) / 5.0f)) + (float) Math.sin(t * 0.7) * 4.0f;
+        float pitch = Math.max(-24f, Math.min(24f, (mouseY - (y - scale * 0.3f)) / 6.0f));
         float runTurn = running ? (1f - ease) * 65f : 0f;
+        float spinTurn = (waving && emoteIndex == 1) ? (1f - waveElapsed) * 360f : 0f;
 
         // Soft layered floor shadow directly beneath feet (feet are at +1.5 * scale below neck origin)
         int feetY = targetY + (int) (1.5f * scale);
@@ -149,7 +169,7 @@ public class LarpTitleScreen extends Screen {
         ctx.getMatrices().translate(x, y, 80f);
         ctx.getMatrices().scale(scale, scale, -scale);
         // 0 degrees faces the camera (+Z after negative Z scale); negate yaw so left/right matches cursor
-        ctx.getMatrices().multiply(RotationAxis.POSITIVE_Y.rotationDegrees(yaw * 0.45f + runTurn));
+        ctx.getMatrices().multiply(RotationAxis.POSITIVE_Y.rotationDegrees(yaw * 0.45f + runTurn + spinTurn));
 
         previewModel.child = false;
         previewModel.head.yaw = running ? 0.25f : -yaw * 0.015f;
@@ -200,11 +220,20 @@ public class LarpTitleScreen extends Screen {
         ctx.getMatrices().pop();
 
         if (waving) {
-            int alpha = Math.max(0, Math.min(255, (int) (waveElapsed * 255)));
-            int col = (alpha << 24) | 0x00F5D4;
-            ctx.drawCenteredTextWithShadow(this.textRenderer, "✦", x, y - 52 - (int) ((1f - waveElapsed) * 14f), col);
+            String msg = switch (emoteIndex) {
+                case 0 -> "Let's play! ✦";
+                case 1 -> "360° Spin!";
+                default -> "Abyssal ON!";
+            };
+            int bw = this.textRenderer.getWidth(msg) + 14;
+            int by = y - 58 - (int) ((1f - waveElapsed) * 8f);
+            WaveBg.drawRoundedCard(ctx, x - bw / 2, by, bw, 18, 0xDD111622, LarpConfig.theme.primary);
+            ctx.drawCenteredTextWithShadow(this.textRenderer, msg, x, by + 5, 0xFFFFFFFF);
         } else if (hovered) {
-            ctx.drawCenteredTextWithShadow(this.textRenderer, "!", x, y - 48, 0xFF00D2FF);
+            String hint = "Click me!";
+            int bw = this.textRenderer.getWidth(hint) + 14;
+            WaveBg.drawRoundedCard(ctx, x - bw / 2, y - 56, bw, 18, 0xCC111622, LarpConfig.theme.primary);
+            ctx.drawCenteredTextWithShadow(this.textRenderer, hint, x, y - 51, LarpConfig.theme.primary);
         }
     }
 
@@ -214,9 +243,10 @@ public class LarpTitleScreen extends Screen {
         ctx.getMatrices().multiply(RotationAxis.POSITIVE_Y.rotation(model.head.yaw));
         ctx.getMatrices().multiply(RotationAxis.POSITIVE_X.rotation(model.head.pitch));
         ctx.getMatrices().multiply(RotationAxis.POSITIVE_Z.rotation(model.head.roll));
-        // Front of the 8x8x8 head cube in model units (1 pixel = 1/16 = 0.0625)
-        ctx.getMatrices().translate(0f, 0f, -0.258f);
+        // Front of the 8x8x8 head cube (+Z faces camera after negative Z scale)
+        ctx.getMatrices().translate(0f, 0f, 0.262f);
         ctx.getMatrices().scale(0.0625f, 0.0625f, 0.0625f);
+        RenderSystem.disableDepthTest();
 
         boolean blink = !running && !waving && (t % 3.6f) > 3.44f;
         int eyeCol = 0xFF10141E;
@@ -255,28 +285,32 @@ public class LarpTitleScreen extends Screen {
         int w = this.width;
         int h = this.height;
         float cx = w * 0.5f;
-        int startY = (int) (h * 0.40f);
-        int rowH = 26;
+        int btnW = 196;
+        int btnH = 24;
+        int gap = 6;
+        int bx = (int) cx - btnW / 2;
+        int startY = (int) (h * 0.36f);
 
         for (int i = 0; i < items.size(); i++) {
-            int y = startY + i * rowH;
-            if (Math.abs(mouseX - cx) < 88 && mouseY >= y - 4 && mouseY <= y + 14) {
+            int y = startY + i * (btnH + gap);
+            if (mouseX >= bx && mouseX <= bx + btnW && mouseY >= y && mouseY <= y + btnH) {
                 items.get(i).action().run();
                 return true;
             }
         }
 
         String themeTxt = "Theme: " + LarpConfig.theme.label;
-        int tw = this.textRenderer.getWidth(themeTxt) + 14;
-        if (mouseX >= 10 && mouseX <= 10 + tw && mouseY >= h - 26 && mouseY <= h - 8) {
+        int tw = this.textRenderer.getWidth(themeTxt) + 16;
+        if (mouseX >= 12 && mouseX <= 12 + tw && mouseY >= h - 28 && mouseY <= h - 8) {
             LarpConfig.cycleTheme();
             return true;
         }
 
-        int px = (int) (w * 0.80f);
+        int px = (int) (w * 0.82f);
         int py = (int) (h * 0.62f);
-        if (Math.abs(mouseX - px) < 28 && mouseY >= py - 42 && mouseY <= py + 76) {
-            this.waveUntilMs = System.currentTimeMillis() + 1000L;
+        if (Math.abs(mouseX - px) < 38 && mouseY >= py - 55 && mouseY <= py + 85) {
+            this.emoteIndex = (this.emoteIndex + 1) % 3;
+            this.waveUntilMs = System.currentTimeMillis() + 1100L;
             return true;
         }
         return super.mouseClicked(mouseX, mouseY, button);

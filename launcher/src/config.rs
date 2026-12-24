@@ -104,12 +104,62 @@ fn d_true() -> bool {
     true
 }
 
+fn d_win_w() -> u32 {
+    1280
+}
+
+fn d_win_h() -> u32 {
+    720
+}
+
+#[derive(Serialize, Deserialize, Clone, Copy, PartialEq, Eq, Debug, Default)]
+pub enum ModLoader {
+    Vanilla,
+    #[default]
+    Fabric,
+    Quilt,
+    NeoForge,
+    Forge,
+}
+
+impl ModLoader {
+    pub const ALL: [ModLoader; 5] = [
+        ModLoader::Fabric,
+        ModLoader::Quilt,
+        ModLoader::NeoForge,
+        ModLoader::Forge,
+        ModLoader::Vanilla,
+    ];
+
+    pub fn label(self) -> &'static str {
+        match self {
+            ModLoader::Vanilla => "Vanilla",
+            ModLoader::Fabric => "Fabric",
+            ModLoader::Quilt => "Quilt",
+            ModLoader::NeoForge => "NeoForge",
+            ModLoader::Forge => "Forge",
+        }
+    }
+
+    pub fn modrinth_slug(self) -> Option<&'static str> {
+        match self {
+            ModLoader::Vanilla => None,
+            ModLoader::Fabric => Some("fabric"),
+            ModLoader::Quilt => Some("quilt"),
+            ModLoader::NeoForge => Some("neoforge"),
+            ModLoader::Forge => Some("forge"),
+        }
+    }
+}
+
 #[derive(Serialize, Deserialize, Clone, Debug)]
 pub struct Instance {
     pub name: String,
     pub mc_version: String,
     #[serde(default)]
     pub fabric: bool,
+    #[serde(default)]
+    pub mod_loader: Option<ModLoader>,
     #[serde(default = "d_true")]
     pub larp_client: bool,
     #[serde(default)]
@@ -122,9 +172,30 @@ pub struct Instance {
     pub ram_mb: u32,
     #[serde(default)]
     pub preset: Preset,
+    #[serde(default = "d_win_w")]
+    pub win_width: u32,
+    #[serde(default = "d_win_h")]
+    pub win_height: u32,
+    #[serde(default)]
+    pub fullscreen: bool,
+    #[serde(default)]
+    pub extra_jvm_args: String,
+    #[serde(default)]
+    pub auto_server: String,
+    #[serde(default)]
+    pub java_path_override: String,
 }
 
 impl Instance {
+    pub fn loader(&self) -> ModLoader {
+        self.mod_loader.unwrap_or(if self.fabric { ModLoader::Fabric } else { ModLoader::Vanilla })
+    }
+
+    pub fn set_loader(&mut self, l: ModLoader) {
+        self.mod_loader = Some(l);
+        self.fabric = l == ModLoader::Fabric;
+    }
+
     pub fn dir(&self, root: &Path) -> PathBuf {
         root.join("instances").join(&self.name)
     }

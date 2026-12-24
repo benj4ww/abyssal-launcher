@@ -393,20 +393,41 @@ pub fn install_and_launch(root: &Path, inst: &Instance, acc: &LaunchAccount, rep
 
     // 2) Fabric (opcional)
     let mut fabric: Option<Value> = None;
-    if inst.fabric {
-        rep.log("Instalando Fabric Loader...");
-        let loaders = get_json(&format!("https://meta.fabricmc.net/v2/versions/loader/{mc}"))?;
-        let arr = loaders.as_array().ok_or_else(|| anyhow!("Fabric no soporta {mc}"))?;
-        let pick = arr
-            .iter()
-            .find(|l| l["loader"]["stable"] == true)
-            .or_else(|| arr.first())
-            .ok_or_else(|| anyhow!("Fabric no soporta {mc}"))?;
-        let lv = pick["loader"]["version"].as_str().context("loader version")?;
-        rep.log(format!("  loader {lv}"));
-        fabric = Some(get_json(&format!(
-            "https://meta.fabricmc.net/v2/versions/loader/{mc}/{lv}/profile/json"
-        ))?);
+    match inst.loader() {
+        ModLoader::Fabric => {
+            rep.log("Instalando Fabric Loader...");
+            let loaders = get_json(&format!("https://meta.fabricmc.net/v2/versions/loader/{mc}"))?;
+            let arr = loaders.as_array().ok_or_else(|| anyhow!("Fabric no soporta {mc}"))?;
+            let pick = arr
+                .iter()
+                .find(|l| l["loader"]["stable"] == true)
+                .or_else(|| arr.first())
+                .ok_or_else(|| anyhow!("Fabric no soporta {mc}"))?;
+            let lv = pick["loader"]["version"].as_str().context("loader version")?;
+            rep.log(format!("  Fabric loader {lv}"));
+            fabric = Some(get_json(&format!(
+                "https://meta.fabricmc.net/v2/versions/loader/{mc}/{lv}/profile/json"
+            ))?);
+        }
+        ModLoader::Quilt => {
+            rep.log("Instalando Quilt Loader...");
+            let loaders = get_json(&format!("https://meta.quiltmc.org/v3/versions/loader/{mc}"))?;
+            let arr = loaders.as_array().ok_or_else(|| anyhow!("Quilt no soporta {mc}"))?;
+            let pick = arr.first().ok_or_else(|| anyhow!("Quilt no soporta {mc}"))?;
+            let lv = pick["loader"]["version"].as_str().context("quilt loader version")?;
+            rep.log(format!("  Quilt loader {lv}"));
+            fabric = Some(get_json(&format!(
+                "https://meta.quiltmc.org/v3/versions/loader/{mc}/{lv}/profile/json"
+            ))?);
+        }
+        ModLoader::NeoForge | ModLoader::Forge => {
+            rep.log(format!(
+                "[INFO] {} seleccionado: los mods/modpacks se descargan en mods/, pero el arranque directo usa Vanilla/Fabric hasta instalar el perfil {}.",
+                inst.loader().label(),
+                inst.loader().label()
+            ));
+        }
+        ModLoader::Vanilla => {}
     }
 
     // 3) Librerias
@@ -618,11 +639,19 @@ pub fn install_and_launch(root: &Path, inst: &Instance, acc: &LaunchAccount, rep
         o
     };
 
-    let mut cmd = Command::new(&java);
+    let java_bin = if !inst.java_path_override.trim().is_empty() && Path::new(inst.java_path_override.trim()).exists() {
+        PathBuf::from(inst.java_path_override.trim())
+    } else {
+        java
+    };
+    let mut cmd = Command::new(&java_bin);
     cmd.arg(format!("-Xmx{}M", inst.ram_mb));
     cmd.arg(format!("-Xms{}M", (inst.ram_mb / 2).max(512)));
     for f in inst.preset.jvm_flags(java_major) {
         cmd.arg(f);
+    }
+    for tok in inst.extra_jvm_args.split_whitespace() {
+        cmd.arg(tok);
     }
     for a in &jvm_args {
         cmd.arg(apply(a));
@@ -630,6 +659,16 @@ pub fn install_and_launch(root: &Path, inst: &Instance, acc: &LaunchAccount, rep
     cmd.arg(&main_class);
     for a in &game_args {
         cmd.arg(apply(a));
+    }
+    if inst.win_width > 0 && inst.win_height > 0 {
+        cmd.arg("--width").arg(inst.win_width.to_string());
+        cmd.arg("--height").arg(inst.win_height.to_string());
+    }
+    if inst.fullscreen {
+        cmd.arg("--fullscreen");
+    }
+    if !inst.auto_server.trim().is_empty() {
+        cmd.arg("--quickPlayMultiplayer").arg(inst.auto_server.trim());
     }
     cmd.current_dir(&game_dir)
         .stdout(Stdio::piped())

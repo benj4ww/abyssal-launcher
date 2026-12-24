@@ -1,6 +1,9 @@
 use crate::config::{Instance, Preset};
+use crate::net::agent;
 use anyhow::{bail, Context, Result};
 use serde::{Deserialize, Serialize};
+use sha1::{Digest, Sha1};
+use std::collections::HashMap;
 use std::fs;
 use std::path::Path;
 
@@ -16,11 +19,22 @@ pub struct ModpackPayload {
     pub auto_fps_cfg: bool,
     pub shaders: bool,
     pub ram_mb: u32,
+    #[serde(default)]
+    pub modrinth_versions: Vec<String>,
+    #[serde(default)]
     pub mods: Vec<String>,
+}
+
+fn sha1_hex(path: &Path) -> Option<String> {
+    let bytes = fs::read(path).ok()?;
+    let mut h = Sha1::new();
+    h.update(&bytes);
+    Some(format!("{:x}", h.finalize()))
 }
 
 pub fn export_code(inst: &Instance, game_dir: &Path) -> Result<String> {
     let mut mods = Vec::new();
+    let mut hashes = Vec::new();
     let mods_dir = game_dir.join("mods");
     if let Ok(entries) = fs::read_dir(&mods_dir) {
         for e in entries.flatten() {
@@ -29,12 +43,38 @@ pub fn export_code(inst: &Instance, game_dir: &Path) -> Result<String> {
                 if let Some(fname) = p.file_name().and_then(|s| s.to_str()) {
                     if fname != "abyssal-client-1.0.0.jar" {
                         mods.push(fname.to_string());
+                        if let Some(h) = sha1_hex(&p) {
+                            hashes.push(h);
+                        }
                     }
                 }
             }
         }
     }
     mods.sort();
+
+    // Resolve installed .jar hashes to real Modrinth version IDs so friends download them automatically
+    let mut modrinth_versions = Vec::new();
+    if !hashes.is_empty() {
+        let req_body = serde_json::json!({
+            "hashes": hashes,
+            "algorithm": "sha1"
+        });
+        if let Ok(resp) = agent()
+            .post("https://api.modrinth.com/v2/version_files")
+            .send_json(req_body)
+        {
+            if let Ok(map) = resp.into_json::<HashMap<String, serde_json::Value>>() {
+                for v in map.values() {
+                    if let Some(id) = v["id"].as_str() {
+                        modrinth_versions.push(id.to_string());
+                    }
+                }
+            }
+        }
+    }
+    modrinth_versions.sort();
+    modrinth_versions.dedup();
 
     let payload = ModpackPayload {
         name: inst.name.clone(),
@@ -45,14 +85,15 @@ pub fn export_code(inst: &Instance, game_dir: &Path) -> Result<String> {
         auto_fps_cfg: inst.auto_fps_cfg,
         shaders: inst.shaders,
         ram_mb: inst.ram_mb,
-        mods,
+        modrinth_versions,
+        mods: if hashes.is_empty() { mods } else { vec![] },
     };
 
     let json = serde_json::to_vec(&payload)?;
     Ok(format!("{}{}", PREFIX, b64_encode(&json)))
 }
 
-pub fn import_code(raw: &str) -> Result<(Instance, Vec<String>)> {
+pub fn import_and_install(root: &Path, raw: &str) -> Result<(Instance, usize)> {
     let trimmed = raw.trim();
     let b64 = trimmed
         .strip_prefix(PREFIX)
@@ -69,14 +110,62 @@ pub fn import_code(raw: &str) -> Result<(Instance, Vec<String>)> {
         name: payload.name,
         mc_version: payload.mc_version,
         fabric: payload.fabric,
+        mod_loader: None,
         larp_client: payload.larp_client,
         perf_mods: payload.perf_mods,
         auto_fps_cfg: payload.auto_fps_cfg,
         shaders: payload.shaders,
         ram_mb: payload.ram_mb.clamp(1024, 16384),
         preset: Preset::HorizonTurbo,
+        win_width: 1280,
+        win_height: 720,
+        fullscreen: false,
+        extra_jvm_args: String::new(),
+        auto_server: String::new(),
+        java_path_override: String::new(),
     };
-    Ok((inst, payload.mods))
+    inst.save(root)?;
+
+    let mods_dir = inst.game_dir(root).join("mods");
+    fs::create_dir_all(&mods_dir)?;
+
+    let mut downloaded = 0usize;
+    if !payload.modrinth_versions.is_empty() {
+        let ids_json = serde_json::to_string(&payload.modrinth_versions)?;
+        let versions: Vec<serde_json::Value> = agent()
+            .get("https://api.modrinth.com/v2/versions")
+            .query("ids", &ids_json)
+            .call()?
+            .into_json()?;
+
+        for ver in versions {
+            if let Some(files) = ver["files"].as_array() {
+                let primary = files
+                    .iter()
+                    .find(|f| f["primary"].as_bool().unwrap_or(false))
+                    .or_else(|| files.first());
+                if let Some(f) = primary {
+                    if let (Some(url), Some(fname)) = (f["url"].as_str(), f["filename"].as_str()) {
+                        let dest = mods_dir.join(fname);
+                        if !dest.exists() {
+                            if let Ok(r) = agent().get(url).call() {
+                                let mut reader = r.into_reader();
+                                if let Ok(mut out) = fs::File::create(&dest) {
+                                    if std::io::copy(&mut reader, &mut out).is_ok() {
+                                        downloaded += 1;
+                                    }
+                                }
+                            }
+                        } else {
+                            downloaded += 1;
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    Ok((inst, downloaded))
 }
 
 const B64_CHARS: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";

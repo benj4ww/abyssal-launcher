@@ -23,3 +23,7 @@ installer/AbyssalClient.sed
 *.key
 *.pem
 *.log
+
+dist/
+
+launcher/src/gdrive_secrets.rs
